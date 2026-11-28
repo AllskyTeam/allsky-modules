@@ -45,7 +45,6 @@ from datetime import datetime, timedelta
 import cv2
 
 MODULE = "allsky_meteordetect"
-FRAME_RE = re.compile(r"^image-(\d{14})\.(jpg|jpeg|png)$", re.I)
 METEOR_RE = re.compile(r"^meteors-(\d{14})\.(jpg|png)$", re.I)
 SKIP_PREFIXES = ("Cloudy frame", "Scintillation", "First frame", "Raining", "No image")
 
@@ -179,10 +178,16 @@ def _loadDetector(home, module_path, sandbox):
     return s, m, clock, published
 
 
-def _nightFrames(folder, night_only, lat, lon, angle):
+def _frameRe(filename):
+    """Allsky saves each frame as <stem of the "filename" setting>-YYYYMMDDHHMMSS.<ext>."""
+    stem = os.path.splitext(os.path.basename(str(filename or "")))[0] or "image"
+    return stem, re.compile(rf"^{re.escape(stem)}-(\d{{14}})\.(jpg|jpeg|png)$", re.I)
+
+
+def _nightFrames(folder, frame_re, night_only, lat, lon, angle):
     frames = []
     for name in sorted(os.listdir(folder)):
-        mm = FRAME_RE.match(name)
+        mm = frame_re.match(name)
         if not mm:
             continue
         stamp = mm.group(1)
@@ -259,9 +264,12 @@ def main():
     lon = _parseLatLon(s.getSetting("longitude"))
     angle = float(s.getSetting("angle") if s.getSetting("angle") is not None else -6)
     night_only = not args.all and lat is not None and lon is not None
-    frames = _nightFrames(folder, night_only, lat, lon, angle)
+    stem, frame_re = _frameRe(s.getSetting("filename"))
+    if not _nightFrames(folder, frame_re, False, lat, lon, angle):
+        sys.exit(f"No frames to replay: nothing named {stem}-YYYYMMDDHHMMSS.jpg in {folder}")
+    frames = _nightFrames(folder, frame_re, night_only, lat, lon, angle)
     if not frames:
-        sys.exit("No frames to replay" + (" (none below the day/night angle; try --all)" if night_only else ""))
+        sys.exit("No frames to replay: none below the day/night angle (try --all)")
 
     version = m.metaData.get("version", "?")
     print(f"module   : {module_path}  ({version})")

@@ -31,7 +31,7 @@ import numpy as np
 metaData = {
     "name": "Meteor Detection (temporal)",
     "description": "Detects meteors via frame differencing and separates them from satellites/aircraft",
-    "version": "v1.0.1",
+    "version": "v1.0.2",
     "events": [
         "night"
     ],
@@ -396,6 +396,15 @@ metaData = {
                 "changes": [
                     "Remove default for mask",
                     "Use the allsky shared mask loader"
+                ]
+            }
+        ],
+        "v1.0.2": [
+            {
+                "author": "Benjamin Hartwich",
+                "authorurl": "https://astronomy.garden",
+                "changes": [
+                    "Night replay finds the frames when Allsky's image file name isn't image.jpg, and says so when there are none"
                 ]
             }
         ]
