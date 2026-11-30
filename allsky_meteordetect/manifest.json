@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_meteordetect",
-  "generated_utc": "2026-11-28T19:37:37Z",
+  "generated_utc": "2026-11-30T19:06:21Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "2d2a2cdc9634cd2124db4957d7cf1ec65ad062a6b43509eff2668939d75ffbc5",
-      "size": 33626,
+      "sha256": "62e49be27aa01e093abb8da7851c7a404027bc734107492d1c16352224a5bf55",
+      "size": 34247,
       "mode": "644"
     },
     "allsky_meteordetect.py": {
