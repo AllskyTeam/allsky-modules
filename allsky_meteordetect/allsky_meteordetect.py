@@ -31,7 +31,7 @@ import numpy as np
 metaData = {
     "name": "Meteor Detection (temporal)",
     "description": "Detects meteors via frame differencing and separates them from satellites/aircraft",
-    "version": "v1.0.1",
+    "version": "v1.1.0",
     "events": [
         "night"
     ],
@@ -67,6 +67,7 @@ metaData = {
         "min_elong": "5.0",
         "max_area": "6000",
         "cloud_frac": "2.0",
+        "sun_max": "0",
         "edge_feather": "35",
         "dash_filter": "true",
         "dash_runs": "10",
@@ -137,6 +138,12 @@ metaData = {
             "description": "Cloud Skip (%)",
             "help": "If more than this percentage of the sky changed since the last frame the frame is skipped as cloudy",
             "type": {"fieldtype": "spinner", "min": 0.2, "max": 20, "step": 0.1}
+        },
+        "sun_max": {
+            "required": "false",
+            "description": "Max Sun Altitude (deg)",
+            "help": "Only analyse a frame while the Sun is at or below this altitude. Early in the night the sky is still bright and sunlit aircraft contrails show up as long streaks; -10 to -12 skips that twilight. 0 = no extra limit, the module follows Allsky's night.",
+            "type": {"fieldtype": "spinner", "min": -18, "max": 0, "step": 1}
         },
         "edge_feather": {
             "required": "false",
@@ -904,6 +911,24 @@ def _imageTime():
         return None
 
 
+def _sunAlt(t0):
+    """Sun altitude in degrees at time t0 (now if None), or None if it can't be
+    computed (then the module does not gate on darkness)."""
+    try:
+        import ephem
+        from datetime import datetime, timezone
+        obs = ephem.Observer()
+        obs.lat = str(s.convertLatLon(s.getSetting("latitude")))
+        obs.lon = str(s.convertLatLon(s.getSetting("longitude")))
+        obs.date = ephem.Date(datetime.fromtimestamp(t0 if t0 is not None else time.time(),
+                                                     timezone.utc).replace(tzinfo=None))
+        sun = ephem.Sun()
+        sun.compute(obs)
+        return math.degrees(float(sun.alt))
+    except Exception:
+        return None
+
+
 def _trafficFor(t0):
     """The Sky Traffic module's tracks for the image that started at t0, as
     (tracks, tol_px, angle_tol), or None if it hasn't computed that image."""
@@ -1295,6 +1320,7 @@ def meteordetect(params, event):
     min_elong = s.asfloat(params.get("min_elong", 5.0))
     max_area = s.int(params.get("max_area", 6000))
     cloud_frac = s.asfloat(params.get("cloud_frac", 2.0)) / 100.0
+    sun_max = s.asfloat(params.get("sun_max", 0.0))
     feather = params.get("edge_feather", 35)
     # .get() with defaults so a config saved before these options existed still runs
     dash_filter = _truthy(params.get("dash_filter", True))
@@ -1351,6 +1377,19 @@ def meteordetect(params, event):
     # previous frame (persisted to disk so it survives restarts)
     prev = cv2.imread(PREV_FRAME, cv2.IMREAD_GRAYSCALE)
     cv2.imwrite(PREV_FRAME, gray.astype(np.uint8))
+
+    # twilight gate: the frame is still stored above, so the first dark frame is
+    # compared with a recent one and not with the last frame of the night before
+    if sun_max < 0:
+        sun_alt = _sunAlt(cur_t0)
+        if sun_alt is not None and sun_alt > sun_max:
+            _publishVariables(0)
+            st = _readState()
+            st["prev_streaks"] = []
+            st["last_t0"], st["last_exp"] = cur_t0, cur_exp
+            _writeState(st)
+            return f"Not dark enough (sun {sun_alt:.1f} deg, limit {sun_max:g}) - skipped"
+
     if prev is None or prev.shape != gray.shape:
         _publishVariables(0)
         return "First frame stored, need a second frame to compare"

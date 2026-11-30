@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_meteordetect",
-  "generated_utc": "2026-10-18T16:08:10Z",
+  "generated_utc": "2026-11-30T15:49:04Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "2d2a2cdc9634cd2124db4957d7cf1ec65ad062a6b43509eff2668939d75ffbc5",
-      "size": 33626,
+      "sha256": "8f531a2b42c1e77f1b8e55a65dfaa23ebad2e3dfd8686ce678a3369b1a722645",
+      "size": 33876,
       "mode": "644"
     },
     "allsky_meteordetect.py": {
-      "sha256": "b6a8993125373aa466257a8831f0fbf683042c170c8d88884a691075cdd83447",
-      "size": 82809,
+      "sha256": "424a01a7cfa6c0d613b942c83dd3281215ab35a0338d35e5a1f27be3da1ecc9a",
+      "size": 84622,
       "mode": "644"
     },
     "allsky_meteordetect/allsky_fisheye.py": {

@@ -117,6 +117,7 @@ fail because tree interiors are smooth and averaging washes out their texture.
 | Min Elongation | `5.0` | Length/width ratio (rejects round star blobs and clouds); real meteors here measured ≥7 |
 | Max Streak Area | `6000` px | Larger regions = cloud brightening |
 | Cloud Skip | `2.0` % | Skip frame if more than this share of sky changed |
+| Max Sun Altitude | `0`° | Only analyse frames while the Sun is at or below this altitude. `-10` to `-12` skips the bright twilight, where sunlit aircraft contrails show up as long streaks. `0` = no extra limit, the module follows Allsky's night |
 | Mask Edge Feather | `35` px | Soft mask fade so the edge is not detected |
 | Reject Dashed Trails | on | Reject a long streak broken into many bright/dark segments — a tumbling satellite or strobing aircraft |
 | Dash Segments | `10` | Segment count that marks a streak as dashed (real meteor ≤5, a dashed satellite scored 19) |
