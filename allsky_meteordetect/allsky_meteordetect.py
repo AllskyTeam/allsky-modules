@@ -31,7 +31,7 @@ import numpy as np
 metaData = {
     "name": "Meteor Detection (temporal)",
     "description": "Detects meteors via frame differencing and separates them from satellites/aircraft",
-    "version": "v1.0.1",
+    "version": "v1.0.2",
     "events": [
         "night"
     ],
@@ -1349,7 +1349,7 @@ def meteordetect(params, event):
     glare = _glareSources(gray) if glare_filter else []
 
     # previous frame (persisted to disk so it survives restarts)
-    prev = cv2.imread(PREV_FRAME, cv2.IMREAD_GRAYSCALE)
+    prev = cv2.imread(PREV_FRAME, cv2.IMREAD_GRAYSCALE) if os.path.isfile(PREV_FRAME) else None
     cv2.imwrite(PREV_FRAME, gray.astype(np.uint8))
     if prev is None or prev.shape != gray.shape:
         _publishVariables(0)
