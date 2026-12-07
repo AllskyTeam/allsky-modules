@@ -23,7 +23,8 @@ from skyfield.api import N, S, E, W
 from skyfield import almanac
 from pytz import timezone
 
-from astral.sun import sun, azimuth, elevation, night
+from astral.sun import azimuth, elevation, night
+import astral.sun as astral_sun
 from astral.moon import moonrise as astral_moonrise, moonset as astral_moonset
 from astral import LocationInfo, Observer
 
@@ -39,7 +40,7 @@ class ALLSKYSOLARSYSTEM(ALLSKYMODULEBASE):
 		"description": "Obtain data for Solar System objects",
 		"docs": "docs/allsky_modules/extra/solar_system.html",  
 		"module": "allsky_solarsystem",
-		"version": "v1.2.2",
+		"version": "v1.2.3",
 		"testable": "true",
 		"centersettings": "false",
 		"group": "Data Capture",   
@@ -821,13 +822,20 @@ class ALLSKYSOLARSYSTEM(ALLSKYMODULEBASE):
 						"changes": "New variable ${SOLARSYSTEM_LASTRUN}: when the values were last calculated"
 					}
 				],
-				"v1.2.1" : [
+				"v1.2.2" : [
 					{
 						"author": "Alex Greenland",
-						"authorurl": "https://github.com/benhartwich/",
+						"authorurl": "https://github.com/allskyteam",
 						"changes": "Add new duration variables for ISS passes"
 					}
-				]    
+				],
+				"v1.2.3" : [
+					{
+						"author": "Benjamin Hartwich (Agent assisted)",
+						"authorurl": "https://github.com/benhartwich/",
+						"changes": "The Sun's position and times work in the polar night and in summer far north. A time that doesn't happen that day, e.g. sunrise in the polar night, is left empty instead of all Sun values failing"
+					}
+				]
 			}
 		}
     
@@ -996,13 +1004,21 @@ class ALLSKYSOLARSYSTEM(ALLSKYMODULEBASE):
 		return True 
 
 	def _getSunTimes(self, location, date):
+		# Each time on its own: there is no sunrise or sunset in the polar night, and no dawn
+		# or dusk in summer north of about 60°. astral's sun() then fails for the whole day,
+		# so a time that doesn't happen is None and the others are still set.
 		sunData = None
 		try:
-			sunData = sun(location, date=date)
-			az = azimuth(location, date)
-			el = elevation(location, date)
-			sunData['azimuth'] = az
-			sunData['elevation'] = el
+			sunData = {}
+			for name, getTime in (('dawn', astral_sun.dawn), ('sunrise', astral_sun.sunrise),
+					('noon', astral_sun.noon), ('sunset', astral_sun.sunset), ('dusk', astral_sun.dusk)):
+				try:
+					sunData[name] = getTime(location, date=date)
+				except ValueError as e:
+					sunData[name] = None
+					self.log(4, f'INFO: No {name} on {date:%Y-%m-%d}: {e}')
+			sunData['azimuth'] = azimuth(location, date)
+			sunData['elevation'] = elevation(location, date)
 		except Exception as e:
 			eType, eObject, eTraceback = sys.exc_info()
 			self.log(0, f'ERROR in {__file__}: _getSunTimes failed on line {eTraceback.tb_lineno} - {e}')
@@ -1050,7 +1066,8 @@ class ALLSKYSOLARSYSTEM(ALLSKYMODULEBASE):
 				dusk = todaySunData["dusk"]
 			else:
 				now = datetime.now(tz)
-				if now.hour > 0 and now < todaySunData["dawn"]:
+				morning = todaySunData["dawn"] or todaySunData["noon"]
+				if now.hour > 0 and now < morning:
 					dawn = todaySunData["dawn"]
 					sunrise = todaySunData["sunrise"]
 					noon = todaySunData["noon"]
@@ -1063,12 +1080,12 @@ class ALLSKYSOLARSYSTEM(ALLSKYMODULEBASE):
 					sunset = todaySunData["sunset"]
 					dusk = todaySunData["dusk"]
 
-			self._extra_data['AS_SUN_DAWN'] = dawn.timestamp()
-			self._extra_data['AS_SUN_SUNRISE'] = sunrise.timestamp()
-			self._extra_data['AS_SUN_NOON'] = noon.timestamp()
-			self._extra_data['AS_SUN_SUNSET'] = sunset.timestamp()
-			self._extra_data['AS_SUN_DUSK'] = dusk.timestamp()
-			
+			# A time that doesn't happen is left out, so the overlay shows the field's "empty" text.
+			for variable, value in (('AS_SUN_DAWN', dawn), ('AS_SUN_SUNRISE', sunrise), ('AS_SUN_NOON', noon),
+					('AS_SUN_SUNSET', sunset), ('AS_SUN_DUSK', dusk)):
+				if value is not None:
+					self._extra_data[variable] = value.timestamp()
+
 			self._extra_data['AS_SUN_AZIMUTH'] = str(float(todaySunData["azimuth"]))
 			self._extra_data['AS_SUN_ELEVATION'] = str(float(todaySunData["elevation"]))
 			

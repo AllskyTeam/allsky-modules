@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_solarsystem",
-  "generated_utc": "2026-10-14T21:44:50Z",
+  "generated_utc": "2026-12-06T19:24:20Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_solarsystem.py": {
-      "sha256": "215570ca24abb9abddf2fb862fff3a30f77dde7b0a5a0178a628af6ab42b475e",
-      "size": 53603,
+      "sha256": "fd495e95c7f6206e7d16e69c4eed68ea5c3628e1cdec5d1f0068fc1411c50897",
+      "size": 54630,
       "mode": "755"
     },
     "blocks/iss.json": {
