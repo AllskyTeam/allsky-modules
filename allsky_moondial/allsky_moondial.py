@@ -7,7 +7,6 @@ https://github.com/AllskyTeam/allsky
 Generates a PNG showing the moon visibility around a 24-hour circle.
 
 Possible Future Features:
-[ ] moon image in center instead of filled circle
 [ ] soft orange glow at sunrise / sunset on top of sky ring?
 
 """
@@ -41,6 +40,12 @@ MinuteValue = Union[int, float, str, datetime]
 BGRA = Tuple[int, int, int, int]
 
 MINUTES_PER_DAY = 24 * 60
+
+
+def rgb_to_bgra(color: str, alpha: int = 255) -> BGRA:
+	"""Convert a colour picker's comma-separated RGB value to OpenCV BGRA."""
+	r, g, b = (int(value.strip()) for value in color.split(","))
+	return (b, g, r, alpha)
 
 
 # ============================================================================
@@ -242,8 +247,8 @@ class MoonPhase:
 	illumination_pct: float = 0.0
 	waxing: bool = True
 	padding: int = 10
-	lit_colour: BGRA = (204, 252, 255, 230)  # (218, 253, 250, 255)
-	shadow_colour: BGRA = (71, 71, 56, 255) #(0, 0, 0, 255)
+	lit_colour: BGRA = (255, 255, 255, 230)
+	shadow_colour: BGRA = (71, 71, 56, 210)
 	enabled: bool = True
 
 
@@ -326,7 +331,24 @@ class CircularTimelineRenderer:
 
 	def render(self, model: DisplayModel) -> np.ndarray:
 		"""Render the supplied display model as a BGRA image."""
-		canvas = np.zeros((self.size, self.size, 4), dtype=np.uint8)
+		self.cx = self.size // 2
+		padding = 0
+		for layer_name in model.config.layer_order:
+			layer = model.layers.get(layer_name)
+			if not isinstance(layer, HourLabels) or not layer.enabled:
+				continue
+			thickness = max(1, int(layer.thickness * self.scale))
+			# Allow for the text stroke, anti-aliasing and offset shadow.
+			margin = math.ceil(thickness / 2) + 2 * self.scale + 2
+			for text, center in self._hour_label_positions(layer):
+				size, _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_DUPLEX, layer.font_scale * self.scale, thickness)
+				left = int(center[0] - size[0] / 2)
+				padding = max(padding, margin - left, left + size[0] + margin + 1 - self.size)
+
+		padding = math.ceil(padding / self.scale)
+		width = self.config.canvas_size + 2 * padding
+		self.cx += padding * self.scale
+		canvas = np.zeros((self.size, width * self.scale, 4), dtype=np.uint8)
 
 		for layer_name in model.config.layer_order:
 			layer = model.layers.get(layer_name)
@@ -352,7 +374,7 @@ class CircularTimelineRenderer:
 		if self.scale > 1:
 			canvas = cv2.resize(
 				canvas,
-				(self.config.canvas_size, self.config.canvas_size),
+				(width, self.config.canvas_size),
 				interpolation=cv2.INTER_AREA,
 			)
 
@@ -419,9 +441,14 @@ class CircularTimelineRenderer:
 
 	def _draw_hour_labels(self, canvas: np.ndarray, labels: HourLabels) -> None:
 		"""Draw hour labels at key positions.  Just outside of radius"""
+		for text, pos in self._hour_label_positions(labels):
+			self._draw_centered_text(canvas, text, pos, labels)
+
+	def _hour_label_positions(self, labels: HourLabels) -> List[Tuple[str, Tuple[int, int]]]:
 		font = cv2.FONT_HERSHEY_DUPLEX
 		font_scale = labels.font_scale * self.scale
 		thickness = max(1, int(labels.thickness * self.scale))
+		positions = []
 
 		for hour, text in zip((0, 6, 12, 18), labels.texts):
 			minute = hour * 60
@@ -433,7 +460,8 @@ class CircularTimelineRenderer:
 			)
 			label_radius = labels.radius + (radial_extent / self.scale) + labels.padding
 			pos = self.polar_point(label_radius, minute)
-			self._draw_centered_text(canvas, text, pos, labels)
+			positions.append((text, pos))
+		return positions
 
 	def _draw_centered_text(self, canvas: np.ndarray, text: str, center: Tuple[int, int], labels: HourLabels) -> None:
 		"""Draw text centered at the given position."""
@@ -468,7 +496,7 @@ class CircularTimelineRenderer:
 			cv2.line(canvas, p1, p2, indicator.colour, indicator.thickness * self.scale, lineType=cv2.LINE_AA)
 
 	def _draw_moon_phase(self, canvas: np.ndarray, moon_phase: MoonPhase, layers: Dict[str, Drawable]) -> None:
-		"""Draw a realistic lit/shadowed moon disk sized to fit inside the sky ring's inner radius."""
+		"""Draw the moon image and phase inside the sky ring's inner radius."""
 		sky_ring = layers.get("sky")
 		if not isinstance(sky_ring, Ring):
 			return
@@ -489,13 +517,42 @@ class CircularTimelineRenderer:
 		cv2.ellipse(lit_mask, center, (radius, radius), 0, lit_start, lit_end, 255, -1)
 		cv2.ellipse(lit_mask, center, (terminator_width, radius), 0, 0, 360, 255 if illumination >= 0.5 else 0, -1)
 
-		cv2.circle(canvas, center, radius, moon_phase.lit_colour, -1, lineType=cv2.LINE_AA)
 		shadow_mask = cv2.bitwise_and(disk_mask, cv2.bitwise_not(lit_mask))
-		canvas[shadow_mask != 0] = moon_phase.shadow_colour
+
+		module_dir = Path(__file__).resolve().parent
+		image_path = module_dir / "moduledata" / "data" / "allsky_moondial" / "images" / "moon.png"
+		if not image_path.is_file():
+			image_path = module_dir / "allsky_moondial" / "images" / "moon.png"
+		if not image_path.is_file():
+			image_path = module_dir / "images" / "moon.png"
+		image = cv2.imread(str(image_path), cv2.IMREAD_UNCHANGED)
+		if image is None:
+			raise FileNotFoundError(f"Unable to read moon image: {image_path}")
+		if image.ndim != 3 or image.shape[2] != 4:
+			raise ValueError(f"Moon image must have an alpha channel: {image_path}")
+
+		diameter = 2 * radius + 1
+		image = cv2.resize(image, (diameter, diameter), interpolation=cv2.INTER_AREA)
+		image[:, :, :3] = (image[:, :, :3].astype(np.uint16) * np.array(moon_phase.lit_colour[:3], dtype=np.uint16) // 255).astype(np.uint8)
+		image[:, :, 3] = (image[:, :, 3].astype(np.uint16) * moon_phase.lit_colour[3] // 255).astype(np.uint8)
+		left, top = self.cx - radius, self.cy - radius
+		x0, y0 = max(0, left), max(0, top)
+		x1, y1 = min(canvas.shape[1], left + diameter), min(canvas.shape[0], top + diameter)
+		if x0 >= x1 or y0 >= y1:
+			return
+		image = image[y0 - top:y1 - top, x0 - left:x1 - left]
+		shadow = shadow_mask[y0:y1, x0:x1] != 0
+		shadow_alpha = moon_phase.shadow_colour[3]
+		shadow_colour = np.array(moon_phase.shadow_colour[:3], dtype=np.uint16)
+		image[:, :, :3][shadow] = (
+			(image[:, :, :3][shadow].astype(np.uint16) * (255 - shadow_alpha) + shadow_colour * shadow_alpha + 127) // 255
+		).astype(np.uint8)
+		visible = (disk_mask[y0:y1, x0:x1] != 0) & (image[:, :, 3] != 0)
+		canvas[y0:y1, x0:x1][visible] = image[visible]
 
 	def _draw_illumination_label(self, canvas: np.ndarray, label: IlluminationLabel) -> None:
 		"""Draw the illumination percentage, horizontally centered at a fixed y position."""
-		text = f"{label.illumination_pct:.1f}%"
+		text = f"{label.illumination_pct:.0f}%" # Format the illumination percentage with .0f = integer, .1f = one decimal place
 		font = cv2.FONT_HERSHEY_DUPLEX
 		font_scale = label.font_scale * self.scale
 		thickness = max(1, int(label.thickness * self.scale))
@@ -559,7 +616,7 @@ def build_display_model(
 	moon_segments.append(
 		Segment(parse_time(times.moonrise), parse_time(times.moonset), theme.moon_above, "moon_above")
 	)
-	moon_ring = Ring(name="moon", radius=115, thickness=26, segments=moon_segments)
+	moon_ring = Ring(name="moon", radius=115, thickness=20, segments=moon_segments)
 	hour_ticks = HourTicks(radius=134, major_length=8, minor_length=4, major_thickness=7, minor_thickness=5)
 	hour_labels = HourLabels(radius=145, padding=3, font_scale=1.5, thickness=2)
 	indicator = TimeIndicator(name="current_time", minute=current_time, target_rings=["sky"], colour=theme.marker, thickness=7)
@@ -589,7 +646,7 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 		"module": "allsky_moondial",
 		"version": "v1.0.0",
 		"group": "Overlay",
-		"events": ["periodic", "day", "night"],
+		"events": ["periodic"],
 		"enabled": "false",
 		"experimental": "false",
 		"testable": "true",
@@ -633,15 +690,25 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 		},
 
 		"arguments": {
-			"midnight_position": "bottom",
+			"midnight_position": "top",
 			"dial_labels": "Midnight 6A Noon 6P",
+			"custom_labels": "00,06,12,18",
 			"dial_labels_color": "255,255,255",
 			"show_moon_illumination": "true",
 			"sweep_color": "255,255,255",
 			"observer_elevation": "0",
-
 			"img_update_interval": "15",
-			"publish_vars": "false"
+			"update_thumb": "false",
+
+			"day_color": "84,169,247",
+			"night_color": "1,0,78",
+			"civil_color": "127,143,169",
+			"nautical_color": "71,101,132",
+			"astronomical_color": "53,71,96",
+			"moon_segment_color": "235,235,235",
+			"illumination_pct_color": "108,199,68",
+			"moon_tint": "255,252,204"
+
 		},
 
 		"argumentdetails": {
@@ -649,53 +716,222 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 				"required": "false",
 				"description": "Midnight Position",
 				"help": "Position of midnight on the circle. top at night will have noon at the top after sunrise and midnight at the top after sunset.",
+				"layout" : {
+					"row": "Hour_Labels",
+					"title": "Time Indicators",
+					"width": 4
+				},
 				"type": {"fieldtype": "select", "values": "top,bottom,top at night"}
 			},
 			"dial_labels": {
 				"required": "false",
-				"description": "Hour Labels",
-				"help": "Style for hour labels on the moondial",
-
+				"description": "Dial Label Style",
+				"help": "Style for the labels on the moondial",
+			"layout" : {
+					"row": "Hour_Labels",
+					"title": "",
+					"width": 4
+				},	
 				"type": {
 					"fieldtype": "select",
-					"values": "Midnight 6A Noon 6P, 00 06 12 18"
+					"values": "Midnight 6A Noon 6P, 00 06 12 18,Custom"
 				}
 			},
+			"custom_labels": {
+				"required": "false",
+				"description": "00,06,12,18 Labels",
+				"help": "Comma separated custom labels for the 00,06,12,18 hour positions",
+				"layout" : {
+					"row": "Hour_Labels",
+					"title": " ",
+					"width": 4
+				},	
+				"filters": {
+					"filter": "dial_labels",
+					"filtertype": "show",
+					"values": [
+						"Custom"
+					]
+				}
+			},
+
 			"dial_labels_color": {
 				"required": "false",
-				"description": "Hour Labels Color",
-				"help": "Select color for the dial labels",
-			
+				"description": "Dial Labels",
+				"help": "Color for the dial labels (Default: #FFFFFF)",
+				"layout" : {
+					"row": "Colors_1",
+					"title": " ",
+					"width": 4
+				},
 				"type": {"fieldtype": "colour"}
 			},	
-			"show_moon_illumination": {
-				"required": "false",
-				"description": "Show Moon Illumination",
-				"help": "Display moon illumination",
-				"type": {"fieldtype": "checkbox"}
-			},
 			"sweep_color": {
 				"required": "false",
-				"description": "Time Indicator Sweep Color",
-				"help": "Select color for the time sweeper",
+				"description": "Time Indicator",
+				"help": "Color for the time sweeper hand (Default: #FFFFFF)",
+				"layout" : {
+					"row": "Colors_1",
+					"title": "Colors",
+					"width": 4
+				},				
 				"type": {"fieldtype": "colour"}
 			},
+
+			"html_break_1": {
+				"source": "local",
+					"html": "<HR>",
+				"type": {
+					"fieldtype": "html"
+				}
+			},
+			"moon_tint": {
+				"required": "false",
+				"description": "Moon Tint",
+				"help": "Tint color for illuminated portion of moon image (Default: #FFFCCC)",
+				"layout" : {
+					"row": "moon_img",
+					"title": "Center Moon Image",
+					"width": 4
+				},		
+				"type": {"fieldtype": "colour"}
+			},
+			"show_moon_illumination": {
+				"required": "false",
+				"description": "Illumination %",
+				"help": "Display moon illumination % text on image",
+				"layout" : {
+					"row": "moon_img",
+					"title": " ",
+					"width": 4
+				},	
+				"type": {"fieldtype": "checkbox"}
+			},
+			"illumination_pct_color": {
+				"required": "false",
+				"description": "Illumination %",
+				"help": "Color for moon illumination % text (Default: #6CC744)",
+				"layout" : {
+					"row": "moon_img",
+					"title": " ",
+					"width": 4
+				},	
+				"type": {"fieldtype": "colour"},
+				"filters": {
+					"filter": "show_moon_illumination",
+					"filtertype": "show",
+					"values": [
+						"true"
+					]
+				}
+			},
+
+
+			"html_break_2": {
+				"source": "local",
+					"html": "<HR>",
+				"type": {
+					"fieldtype": "html"
+				}
+			},
+			"day_color": {
+				"required": "false",
+				"description": "Day",
+				"help": "Color for the day segment (Default: #54A9F7)",
+				"layout" : {
+					"row": "dial_colors",
+					"title": "Dial Colors",
+					"width": 2
+				},	
+				"type": {"fieldtype": "colour"}
+			},
+			"civil_color": {
+				"required": "false",
+				"description": "Civil",
+				"help": "Color for civil twilight segment (Default: #7F8FA9)",
+				"layout" : {
+					"row": "dial_colors",
+					"title": "",
+					"width": 2
+				},	
+				"type": {"fieldtype": "colour"}
+			},
+			"nautical_color": {
+				"required": "false",
+				"description": "Nautical",
+				"help": "Color for nautical twilight segment (Default: #476584)",
+				"layout" : {
+					"row": "dial_colors",
+					"title": "",
+					"width": 2
+				},	
+				"type": {"fieldtype": "colour"}
+			},
+			"astronomical_color": {
+				"required": "false",
+				"description": "Astro.",
+				"help": "Color for astronomical twilight segment (Default: #354760)",
+				"layout" : {
+					"row": "dial_colors",
+					"title": "",
+					"width": 2
+				},	
+				"type": {"fieldtype": "colour"}
+			},
+			"night_color": {
+				"required": "false",
+				"description": "Night",
+				"help": "Color for night segment (Default: #01004E)",
+				"layout" : {
+					"row": "dial_colors",
+					"title": "",
+					"width": 2
+				},	
+				"type": {"fieldtype": "colour"}
+			},
+			"moon_segment_color": {
+				"required": "false",
+				"description": "Moon Up",
+				"help": "The segment showing when the moon is visible (Default: #EBEBEB)",
+				"layout" : {
+					"row": "dial_colors",
+					"title": "",
+					"width": 2
+				},	
+
+				"type": {"fieldtype": "colour"}
+			},
+
+			"html_img_preview": {
+				"source": "local",
+				"html": "<HR><h5 style=\"text-align: center; font-weight: bold;\">After updating settings, run [Test Module], then refresh the preview image.</h5><div style=\"position: relative; display: block; width: 75%; max-width: 300px; margin: 0 auto;\"> <img src=\"overlay/images/moondial.png\" alt=\"Preview unavailable. Test the module to create it.\" style=\"display: block; width: 80%; height: auto;\"> <button type=\"button\" title=\"Refresh preview\" aria-label=\"Refresh moon dial preview\" style=\"position: absolute; right: 6px; bottom: 6px;\" onclick=\"this.previousElementSibling.src = 'overlay/images/moondial.png?refresh=' + Date.now()\"> Refresh</button></div>",
+				"type": {
+					"fieldtype": "html"
+				}
+			},
+
+
 			"observer_elevation": {
 				"required": "false",
-				"description": "Elevation",
+				"description": "Observer Elevation",
 				"help": "Elevation for observer location (in meters)",
+				"tab":"Adv Settings",
+
 				"type": {"fieldtype": "spinner", "min": -100, "max": 10000, "step": 1}
 			},
 			"img_update_interval": {
 				"required": "false",
 				"description": "Image Update Interval",
 				"help": "Interval in minutes to update the moondial image",
+				"tab":"Adv Settings",
 				"type": {"fieldtype": "spinner", "min": 1, "max": 60, "step": 1}
 			},
-			"publish_vars": {
+
+			"update_thumb": {
 				"required": "false",
-				"description": "Publish Variables",
-				"help": "Enable or disable publishing moondial variables",
+				"description": "Update thumbnail with [Test Module] action",
+				"help": "Enable or disable updating the moondial thumbnail",
+				"tab":"Adv Settings",
 				"type": {"fieldtype": "checkbox"}
 			}
 		},
@@ -782,10 +1018,13 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 			midnight_pos = self.get_param("midnight_position", "bottom", str, False)
 			dial_labels = self.get_param("dial_labels", "Midnight 6A Noon 6P", str, True)
 
+			custom_labels = self.get_param("custom_labels", "00,06,12,18", str, False)
+
 			show_moon_illumination = self.get_param("show_moon_illumination", "true", str, False).lower() == "true"
 			
 			update_interval = self.get_param("img_update_interval", 60, int, False)
-			update_vars = self.get_param("publish_vars", "true", str, False).lower() == "true"
+
+			update_thumb = self.get_param("update_thumb", "true", str, False).lower() == "true"
 
 			elevation = self.get_param("observer_elevation", 0, int, False)
 
@@ -796,6 +1035,14 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 
 			sweep_color = self.get_param("sweep_color", "255,255,255", str, False)
 			dial_labels_color = self.get_param("dial_labels_color", "255,255,255", str, False)
+			day_color = self.get_param("day_color", "70,175,255", str, False)
+			night_color = self.get_param("night_color", "19,18,84", str, False)
+			civil_color = self.get_param("civil_color", "125,150,190", str, False)
+			nautical_color = self.get_param("nautical_color", "95,125,155", str, False)
+			astronomical_color = self.get_param("astronomical_color", "70,85,105", str, False)
+			moon_segment_color = self.get_param("moon_segment_color", "235,235,235", str, False)
+			moon_tint = self.get_param("moon_tint", "255,252,204", str, False)
+			illumination_pct_color = self.get_param("illumination_pct_color", "220,0,0", str, False)
 			
 			print(f"Starting Moondial module run...")
 
@@ -888,14 +1135,13 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 				moonrise_value = next_moonrise
 				moonset_value = next_moonset
 
-			#update_vars = True
 
 			# print out the sunrise and sunset values for debugging
 			print(f"Sunrise: {sunrise_value}, Sunset: {sunset_value}, Moonrise: {moonrise_value}, Moonset: {moonset_value}, Current Time: {current_time_value}")
 
-			if update_vars:
-				self._save_extra_data(sunrise_value, sunset_value, moonrise_value, moonset_value)
-				print("Moondial variables saved to JSON.")
+			
+			self._save_extra_data(sunrise_value, sunset_value, moonrise_value, moonset_value)
+				
 
 			config = RenderConfig(canvas_size=450, midnight_position=midnight_pos, supersample=3)
 
@@ -910,6 +1156,14 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 			display_model = build_display_model(
 				event_times, 
 				midnight_position=midnight_pos,
+				theme=Theme(
+					sky_day=rgb_to_bgra(day_color, Theme.sky_day[3]),
+					night=rgb_to_bgra(night_color, Theme.night[3]),
+					civil_twilight=rgb_to_bgra(civil_color, Theme.civil_twilight[3]),
+					nautical_twilight=rgb_to_bgra(nautical_color, Theme.nautical_twilight[3]),
+					astronomical_twilight=rgb_to_bgra(astronomical_color, Theme.astronomical_twilight[3]),
+					moon_above=rgb_to_bgra(moon_segment_color, Theme.moon_above[3]),
+				),
 				canvas_size=450,
 				illumination_pct=illumination_pct,
 				waxing=waxing,
@@ -922,20 +1176,28 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 			# Apply parameter overrides
 			display_model.layers["moon"].enabled = True # show_moon
 			display_model.layers["illumination_label"].enabled = show_moon_illumination
+			
 			label_style = " ".join(dial_labels.replace(",", " ").split())
 			if label_style == "Midnight 6A Noon 6P":
 				display_model.layers["hour_labels"].texts = ("Midnight", "6A", "Noon", "6P")
 			elif label_style == "00 06 12 18":
 				display_model.layers["hour_labels"].texts = ("00", "06", "12", "18")
+			elif label_style == "Custom":
+				custom_labels_list = [label.strip() for label in custom_labels.split(",")]
+				display_model.layers["hour_labels"].texts = tuple(custom_labels_list)	
 			else:
 				raise ValueError(f"Unknown hour label style: {dial_labels!r}")
 			
-			# Convert RGB to BGR for OpenCV. The colour picker supplies RGB; OpenCV expects BGR.
-			r, g, b = (int(value.strip()) for value in sweep_color.split(","))
-			bgra_color = (b, g, r, 255)
-			display_model.layers["current_time"].colour = bgra_color
-			r, g, b = (int(value.strip()) for value in dial_labels_color.split(","))
-			display_model.layers["hour_labels"].colour = (b, g, r, 255)
+			display_model.layers["current_time"].colour = rgb_to_bgra(sweep_color)
+			display_model.layers["hour_labels"].colour = rgb_to_bgra(dial_labels_color)
+			moon_phase_layer = display_model.layers["moon_phase"]
+			if not isinstance(moon_phase_layer, MoonPhase):
+				raise TypeError("Expected a MoonPhase layer")
+			moon_phase_layer.lit_colour = rgb_to_bgra(moon_tint, moon_phase_layer.lit_colour[3])
+			illumination_layer = display_model.layers["illumination_label"]
+			if not isinstance(illumination_layer, IlluminationLabel):
+				raise TypeError("Expected an IlluminationLabel layer")
+			illumination_layer.colour = rgb_to_bgra(illumination_pct_color)
 
 			#tmp_path = f"{ALLSKY_TMP}/moondial.png"
 			tmp_path = ALLSKYHOME + "/config/overlay/images/moondial_tmp.png"
@@ -948,7 +1210,8 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 
 			#check for thumbnail and create if it doesn't exist
 			thumbnail_path = ALLSKYHOME + "/config/overlay/imagethumbnails/moondial.png"
-			if not os.path.exists(thumbnail_path):
+
+			if not os.path.exists(thumbnail_path) or (self.debugmode and update_thumb):
 				from PIL import Image
 				with Image.open(output_path) as img:
 					img.thumbnail((128, 128))
