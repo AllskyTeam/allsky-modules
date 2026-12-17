@@ -359,8 +359,8 @@ metaData = {
         "marker_colour": {
             "tab": "Saving",
             "required": "false",
-            "description": "Marker Colour",
-            "help": "The colour of the marker on the marked copy.",
+            "description": "Marker Color",
+            "help": "The color of the marker on the marked copy.",
             "type": {"fieldtype": "colour"}
         },
         "marker_width": {
@@ -435,7 +435,7 @@ metaData = {
                 "authorurl": "https://github.com/chvvkumar",
                 "changes": [
                     "Marker Type option for the marked copy: brackets (as before, the default), circle, open circle, open box or arrow",
-                    "Marker Colour and Marker Width options for the marked copy. The width now follows the image size by default, so the marker still shows on a thumbnail of a large image",
+                    "Marker Color and Marker Width options for the marked copy. The width now follows the image size by default, so the marker still shows on a thumbnail of a large image",
                     "Preview of the marker in the module's settings, on an image you choose from your captured images"
                 ]
             }
@@ -1088,7 +1088,7 @@ MARKER_COLOUR = (0, 255, 255)      # BGR yellow, the colour the marker always ha
 
 
 def _markerColour(value, default=MARKER_COLOUR):
-    """The Marker Colour setting as a BGR tuple for OpenCV. The WebUI saves a colour as
+    """The Marker Color setting as a BGR tuple for OpenCV. The WebUI saves a colour as
     'R,G,B'; '#rrggbb' and '#rgb' are accepted too. Anything else gives the default."""
     try:
         text = str(value).strip()

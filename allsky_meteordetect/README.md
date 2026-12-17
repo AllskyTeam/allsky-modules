@@ -148,7 +148,7 @@ fail because tree interiors are smooth and averaging washes out their texture.
 | Browse in the Allsky WebUI | on | Also file each meteor under `images/<day>/meteors/` so the WebUI's **Meteors** page can browse it day by day — see [Output](#output) |
 | Save Marked Copy | on | Extra copy with a marker *around* the streak, plus its thumbnail (the WebUI's *Use Marked Meteors* option needs both) |
 | Marker Type | Brackets | How the marked copy marks a meteor: *Brackets*, a pair of short lines beside each end of the streak; a *Circle* around the whole streak, which is easy to find on a thumbnail, but a long faint trail passes under the ring; an *Open circle*, the ring left open where the trail crosses it; an *Open box*, the corners of a box around the streak; or an *Arrow* pointing at the middle of the streak from beside it |
-| Marker Colour | yellow | Colour of the marker on the marked copy |
+| Marker Color | yellow | Color of the marker on the marked copy |
 | Marker Width | `0` | Line width of the marker in pixels of the saved image. `0` = automatic: the width follows the image size (10 pixels on a 3552 pixel image), so the marker still shows when a large image is scaled down to a thumbnail. `2` gives the brackets the thin lines they had before |
 
 Below these three settings a **Marker preview** draws the marker on an image as the module
