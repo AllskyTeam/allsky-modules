@@ -193,6 +193,11 @@ jQuery and the image picker are already loaded by the modules page.
 		return width > 0 ? width : Math.max(3, Math.round(10 * k));
 	}
 
+	// As _markerClear() in the module: how far a marker around the streak stays from it.
+	function markerClear(t, k) {
+		return Math.max(110 * k, 0.75 * t + 4);
+	}
+
 	// prims: ['line', a, b] | ['circle', c, r] | ['arc', c, r, deg0, deg1] | ['arrow', from, to]
 	function paint(ctx, prims, colour, t) {
 		var passes = [['#000', t + Math.max(2, Math.round(0.4 * t))], [colour, t]];
@@ -230,18 +235,19 @@ jQuery and the image picker are already loaded by the modules page.
 		var t, r, ang, gap, a, b, leg, side, n, pad, ln, prims = [];
 
 		if (set.type === 'circle') {
-			paint(ctx, [['circle', g.c, g.L / 2 + 110 * g.k]], set.colour, markerWidth(set.width, g.k));
+			t = markerWidth(set.width, g.k);
+			paint(ctx, [['circle', g.c, g.L / 2 + markerClear(t, g.k)]], set.colour, t);
 		} else if (set.type === 'opencircle') {
 			t = markerWidth(set.width, g.k);
-			r = g.L / 2 + 110 * g.k;
+			r = g.L / 2 + markerClear(t, g.k);
 			ang = Math.atan2(g.u[1], g.u[0]) * 180 / Math.PI;
-			gap = Math.max(12, Math.asin(Math.min(1, (60 * g.k + t) / r)) * 180 / Math.PI);
+			gap = Math.min(60, Math.max(12, Math.asin(Math.min(1, (60 * g.k + t) / r)) * 180 / Math.PI));
 			paint(ctx, [['arc', g.c, r, ang + gap, ang + 180 - gap],
 						['arc', g.c, r, ang + 180 + gap, ang + 360 - gap]], set.colour, t);
 		} else if (set.type === 'openbox') {
 			t = markerWidth(set.width, g.k);
-			a = g.L / 2 + 110 * g.k;
-			b = Math.max(110 * g.k, 0.4 * a);
+			a = g.L / 2 + markerClear(t, g.k);
+			b = Math.max(markerClear(t, g.k), 0.4 * a);
 			leg = Math.min(0.35 * a, 90 * g.k);
 			side = Math.max(0, Math.min(leg, b - (60 * g.k + t)));
 			[1, -1].forEach(function (sn) {

@@ -1129,6 +1129,13 @@ def _markerWidth(width, k):
     return int(width) if width and int(width) > 0 else max(3, int(round(10 * k)))
 
 
+def _markerClear(t, k):
+    """How far a marker that goes around the streak stays from it: 110 pixels on a 3552
+    pixel image, and more when a wide line on a small image needs it, so the line never
+    reaches the streak."""
+    return max(110 * k, 0.75 * t + 4)
+
+
 def _markerPaint(img, prims, colour, t):
     """Draw the marker's lines, arcs and arrows: first a dark edge, then the colour on top,
     so the marker still shows on a bright sky."""
@@ -1179,7 +1186,8 @@ def _markCircle(img, streak, colour, width=0):
     """A ring around the whole streak. Easy to find on a thumbnail, but a trail that runs
     on past the detected streak passes under the ring."""
     p1, p2, c, u, n, L, k = _markerGeom(img, streak)
-    _markerPaint(img, [("circle", c, L / 2 + 110 * k)], colour, _markerWidth(width, k))
+    t = _markerWidth(width, k)
+    _markerPaint(img, [("circle", c, L / 2 + _markerClear(t, k))], colour, t)
 
 
 def _markOpenCircle(img, streak, colour, width=0):
@@ -1187,9 +1195,9 @@ def _markOpenCircle(img, streak, colour, width=0):
     past the detected streak is not covered."""
     p1, p2, c, u, n, L, k = _markerGeom(img, streak)
     t = _markerWidth(width, k)
-    r = L / 2 + 110 * k
+    r = L / 2 + _markerClear(t, k)
     ang = math.degrees(math.atan2(u[1], u[0]))
-    gap = max(12.0, math.degrees(math.asin(min(1.0, (60 * k + t) / r))))   # half of each opening
+    gap = min(60.0, max(12.0, math.degrees(math.asin(min(1.0, (60 * k + t) / r)))))   # half of each opening
     _markerPaint(img, [("arc", c, r, a0 + gap, a0 + 180 - gap) for a0 in (ang, ang + 180)], colour, t)
 
 
@@ -1197,8 +1205,9 @@ def _markOpenBox(img, streak, colour, width=0):
     """Open box: the four corners of a box around the streak, turned to follow it."""
     p1, p2, c, u, n, L, k = _markerGeom(img, streak)
     t = _markerWidth(width, k)
-    a = L / 2 + 110 * k                     # half the box's length, along the streak
-    b = max(110 * k, 0.4 * a)               # half its width
+    clear = _markerClear(t, k)
+    a = L / 2 + clear                       # half the box's length, along the streak
+    b = max(clear, 0.4 * a)                 # half its width
     leg = min(0.35 * a, 90 * k)
     side = max(0.0, min(leg, b - (60 * k + t)))   # the end legs stop short of the streak's line
     prims = []
