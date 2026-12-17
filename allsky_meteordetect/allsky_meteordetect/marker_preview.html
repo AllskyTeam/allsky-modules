@@ -1,0 +1,692 @@
+<!--
+Meteor marker preview.
+
+Rendered inside the module settings dialog via the 'html' fieldtype
+(source: file). Draws the marker on an image the way the module draws it
+on the marked copy, following the Marker Type, Marker Colour and Marker
+Width fields as they change. It starts with the current image; "Choose
+image" opens the WebUI's image picker so the preview can use any captured
+image, at that image's own size. "Latest meteor", "Previous meteor" and
+"Next meteor" step through the meteors the module saved.
+
+If the module recorded meteors for the image (the json it saves beside
+each meteor image, found by the time in the file name), the marker is
+drawn on those real streaks. Otherwise a made-up meteor is drawn. The
+preview never runs the detector: that needs the neighbouring images and
+runs on the Pi (see tools/replay_night.py).
+
+The preview only reads the settings fields. It adds no form fields of its
+own (buttons only), so nothing extra is saved with the module's settings.
+
+The markers are drawn here with the same sizes as _markBrackets,
+_markCircle, _markOpenCircle, _markOpenBox and _markArrow in
+allsky_meteordetect.py. Change both together.
+
+jQuery and the image picker are already loaded by the modules page.
+-->
+<div class="meteor-marker-preview" style="margin-bottom:15px;">
+	<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:8px;">
+		<strong>Marker preview</strong>
+		<button type="button" class="btn btn-default btn-sm" data-mp="choose" title="Choose one of your captured images for the preview. If the module recorded meteors for that image, the marker is drawn on those streaks; otherwise on a made-up meteor.">Choose image</button>
+		<div class="btn-group btn-group-sm" role="group" aria-label="Saved meteors">
+			<button type="button" class="btn btn-default" data-mp="previous" title="Show the meteor saved before the one in the preview, with the marker on the streak the module detected. Starts with the newest meteor.">Previous meteor</button>
+			<button type="button" class="btn btn-default" data-mp="next" title="Show the meteor saved after the one in the preview, with the marker on the streak the module detected.">Next meteor</button>
+			<button type="button" class="btn btn-default" data-mp="latest" title="Show the newest meteor the module saved, with the marker on the streak it detected.">Latest meteor</button>
+		</div>
+		<div class="btn-group btn-group-sm" role="group" aria-label="Zoom">
+			<button type="button" class="btn btn-default active" data-mp-zoom="full" title="Show the image pixel for pixel. This is how the marker looks when the marked copy is opened at full size.">100%</button>
+			<button type="button" class="btn btn-default" data-mp-zoom="fit" title="Fit the whole image into the preview. This is about how the marker looks on a thumbnail.">Whole image</button>
+		</div>
+		<div class="btn-group btn-group-sm" role="group" aria-label="Made-up meteor">
+			<button type="button" class="btn btn-default" data-mp="rotate" title="Turn the made-up meteor by 30 degrees, to see the marker on streaks in other directions. Off while a detected meteor is shown; that one stays as it was found.">Turn</button>
+			<button type="button" class="btn btn-default" data-mp="shorter" title="Make the made-up meteor shorter. The marker's size follows the length of the streak. Off while a detected meteor is shown.">Shorter</button>
+			<button type="button" class="btn btn-default" data-mp="longer" title="Make the made-up meteor longer. The marker's size follows the length of the streak. Off while a detected meteor is shown.">Longer</button>
+		</div>
+	</div>
+	<canvas class="meteor-marker-preview-canvas" style="display:block; width:100%; height:520px; background:#111; border-radius:4px; cursor:crosshair;"></canvas>
+	<p class="help-block meteor-marker-preview-info" style="margin-bottom:0;"></p>
+</div>
+<script>
+(function () {
+	'use strict';
+
+	if (typeof jQuery === 'undefined') {
+		return;
+	}
+	var $ = jQuery;
+
+	// The fragment (and this script) may be inserted more than once per
+	// dialog. Keep exactly one live instance: each run tears down the
+	// previous one and takes over.
+	if (window.__meteorMarkerPreview && typeof window.__meteorMarkerPreview.destroy === 'function') {
+		window.__meteorMarkerPreview.destroy();
+	}
+
+	var NS = '.meteormarkerpreview';
+	var REF = 3552;				// marker sizes were tuned on an image this wide
+	var $root = null;
+	var canvas = null;
+	var image = null;			// the loaded image, or null (a plain dark sky is drawn)
+	var imageName = '';
+	var native = { w: REF, h: REF };
+	var zoom = 'full';
+	var meteor = { fx: 0.42, fy: 0.36, len: 0, angle: 12 };	// made-up meteor; centre as a fraction of the image
+	var real = [];				// streaks the module recorded for this image; empty = use the made-up one
+	var focus = null;			// centre of the 100% view when real streaks are shown
+	var note = '';				// why the made-up meteor is shown, or an error
+	var loadSequence = 0;
+	var saved = null;			// the meteors in the Website's meteors.json, oldest first: {time, file, entries}
+	var savedIndex = -1;		// which of them is in the preview; -1 = none
+	var WEBSITE_METEORS = '/allsky/meteors/';	// the module's default output folder
+	var pickedColour = null;	// while the colour picker is being dragged
+	var $picker = null;
+	var pickerModal = null;
+	var initialised = false;
+	var pollTimer = null;
+	var view = { scale: 1, ox: 0, oy: 0 };
+
+	window.__meteorMarkerPreview = { destroy: destroy };
+
+	function destroy() {
+		if (pollTimer) {
+			clearInterval(pollTimer);
+			pollTimer = null;
+		}
+		$(document).off(NS);
+		$(window).off(NS);
+		if (pickerModal) {
+			pickerModal.remove();
+			pickerModal = null;
+		}
+		if ($picker) {
+			$picker.remove();
+			$picker = null;
+		}
+	}
+
+	function fieldSel(id) {
+		return 'input[id="' + id + '"], select[id="' + id + '"]';
+	}
+
+	function readField(id, fallback) {
+		var el = $(fieldSel(id)).first();
+		return el.length ? String(el.val()) : fallback;
+	}
+
+	// '#rgb', '#rrggbb' or 'R,G,B' -> a CSS colour. Anything else gives yellow,
+	// as _markerColour() does in the module.
+	function cssColour(value) {
+		var text = String(value || '').trim();
+		var m;
+		if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text)) {
+			return text;
+		}
+		m = text.match(/^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/);
+		if (m && +m[1] <= 255 && +m[2] <= 255 && +m[3] <= 255) {
+			return 'rgb(' + (+m[1]) + ',' + (+m[2]) + ',' + (+m[3]) + ')';
+		}
+		return 'rgb(255,255,0)';
+	}
+
+	function readSettings() {
+		var width = parseInt(readField('marker_width', '0'), 10);
+		return {
+			type: readField('marker_type', 'brackets').toLowerCase(),
+			colour: cssColour(pickedColour || readField('marker_colour', '255,255,0')),
+			width: isNaN(width) || width < 0 ? 0 : Math.min(40, width)
+		};
+	}
+
+	// ---- the sample meteor, in native image pixels ----
+
+	function streak() {
+		var k = Math.max(native.w, native.h) / REF;
+		var len = meteor.len > 0 ? meteor.len : 200 * k;
+		var a = meteor.angle * Math.PI / 180;
+		var cx = meteor.fx * native.w;
+		var cy = meteor.fy * native.h;
+		var dx = Math.cos(a) * len / 2;
+		var dy = Math.sin(a) * len / 2;
+		return { p1: [cx - dx, cy - dy], p2: [cx + dx, cy + dy], len: len };
+	}
+
+	function drawMeteor(ctx, s) {
+		var ux = (s.p2[0] - s.p1[0]) / s.len;
+		var uy = (s.p2[1] - s.p1[1]) / s.len;
+		var k = Math.max(native.w, native.h) / REF;
+		var tail = 0.7 * s.len;		// a faint trail runs on past the detected streak
+		ctx.lineCap = 'round';
+		ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+		ctx.lineWidth = Math.max(1, 1.5 * k);
+		ctx.beginPath();
+		ctx.moveTo(s.p1[0] - ux * tail, s.p1[1] - uy * tail);
+		ctx.lineTo(s.p2[0] + ux * tail, s.p2[1] + uy * tail);
+		ctx.stroke();
+		ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+		ctx.lineWidth = Math.max(1.5, 3 * k);
+		ctx.beginPath();
+		ctx.moveTo(s.p1[0], s.p1[1]);
+		ctx.lineTo(s.p2[0], s.p2[1]);
+		ctx.stroke();
+	}
+
+	// ---- the markers: the same geometry as the module's _mark*() functions ----
+
+	function geom(s) {
+		var dx = s.p2[0] - s.p1[0];
+		var dy = s.p2[1] - s.p1[1];
+		var L = Math.sqrt(dx * dx + dy * dy);
+		var u = [dx / (L + 1e-6), dy / (L + 1e-6)];
+		return {
+			p1: s.p1, p2: s.p2,
+			c: [(s.p1[0] + s.p2[0]) / 2, (s.p1[1] + s.p2[1]) / 2],
+			u: u, n: [-u[1], u[0]], L: L,
+			k: Math.max(native.w, native.h) / REF
+		};
+	}
+
+	function at(p, u, a, n, b) {
+		return [p[0] + u[0] * a + n[0] * b, p[1] + u[1] * a + n[1] * b];
+	}
+
+	function markerWidth(width, k) {
+		return width > 0 ? width : Math.max(3, Math.round(10 * k));
+	}
+
+	// prims: ['line', a, b] | ['circle', c, r] | ['arc', c, r, deg0, deg1] | ['arrow', from, to]
+	function paint(ctx, prims, colour, t) {
+		var passes = [['#000', t + Math.max(2, Math.round(0.4 * t))], [colour, t]];
+		ctx.lineCap = 'round';
+		ctx.lineJoin = 'round';
+		passes.forEach(function (pass) {
+			ctx.strokeStyle = pass[0];
+			ctx.lineWidth = pass[1];
+			prims.forEach(function (p) {
+				var ang, size;
+				ctx.beginPath();
+				if (p[0] === 'line') {
+					ctx.moveTo(p[1][0], p[1][1]);
+					ctx.lineTo(p[2][0], p[2][1]);
+				} else if (p[0] === 'circle') {
+					ctx.arc(p[1][0], p[1][1], p[2], 0, 2 * Math.PI);
+				} else if (p[0] === 'arc') {
+					ctx.arc(p[1][0], p[1][1], p[2], p[3] * Math.PI / 180, p[4] * Math.PI / 180);
+				} else if (p[0] === 'arrow') {		// as OpenCV's arrowedLine, tipLength 0.35
+					ctx.moveTo(p[1][0], p[1][1]);
+					ctx.lineTo(p[2][0], p[2][1]);
+					size = 0.35 * Math.sqrt(Math.pow(p[1][0] - p[2][0], 2) + Math.pow(p[1][1] - p[2][1], 2));
+					ang = Math.atan2(p[1][1] - p[2][1], p[1][0] - p[2][0]);
+					ctx.moveTo(p[2][0] + size * Math.cos(ang + Math.PI / 4), p[2][1] + size * Math.sin(ang + Math.PI / 4));
+					ctx.lineTo(p[2][0], p[2][1]);
+					ctx.lineTo(p[2][0] + size * Math.cos(ang - Math.PI / 4), p[2][1] + size * Math.sin(ang - Math.PI / 4));
+				}
+				ctx.stroke();
+			});
+		});
+	}
+
+	function drawMarker(ctx, s, set) {
+		var g = geom(s);
+		var t, r, ang, gap, a, b, leg, side, n, pad, ln, prims = [];
+
+		if (set.type === 'circle') {
+			paint(ctx, [['circle', g.c, g.L / 2 + 110 * g.k]], set.colour, markerWidth(set.width, g.k));
+		} else if (set.type === 'opencircle') {
+			t = markerWidth(set.width, g.k);
+			r = g.L / 2 + 110 * g.k;
+			ang = Math.atan2(g.u[1], g.u[0]) * 180 / Math.PI;
+			gap = Math.max(12, Math.asin(Math.min(1, (60 * g.k + t) / r)) * 180 / Math.PI);
+			paint(ctx, [['arc', g.c, r, ang + gap, ang + 180 - gap],
+						['arc', g.c, r, ang + 180 + gap, ang + 360 - gap]], set.colour, t);
+		} else if (set.type === 'openbox') {
+			t = markerWidth(set.width, g.k);
+			a = g.L / 2 + 110 * g.k;
+			b = Math.max(110 * g.k, 0.4 * a);
+			leg = Math.min(0.35 * a, 90 * g.k);
+			side = Math.max(0, Math.min(leg, b - (60 * g.k + t)));
+			[1, -1].forEach(function (sn) {
+				[1, -1].forEach(function (su) {
+					var q = at(g.c, g.u, a * su, g.n, b * sn);
+					prims.push(['line', q, at(q, g.u, -leg * su, g.n, 0)]);
+					prims.push(['line', q, at(q, g.u, 0, g.n, -side * sn)]);
+				});
+			});
+			paint(ctx, prims, set.colour, t);
+		} else if (set.type === 'arrow') {
+			t = markerWidth(set.width, g.k);
+			n = g.n;
+			if ((native.w / 2 - g.c[0]) * n[0] + (native.h / 2 - g.c[1]) * n[1] < 0) {
+				n = [-n[0], -n[1]];		// on the side towards the centre of the image
+			}
+			paint(ctx, [['arrow', at(g.c, g.u, 0, n, 300 * g.k + 6 * t), at(g.c, g.u, 0, n, 70 * g.k + t)]], set.colour, t);
+		} else if (set.width === 1 || set.width === 2) {	// brackets, thin as the module drew them before
+			ctx.lineCap = 'butt';
+			ctx.strokeStyle = set.colour;
+			ctx.lineWidth = set.width;
+			[1, -1].forEach(function (sgn) {
+				var ca = at(g.p1, g.u, -18, g.n, 18 * sgn);
+				var cb = at(g.p2, g.u, 18, g.n, 18 * sgn);
+				var ea = at(ca, g.u, 22, g.n, 0);
+				var eb = at(cb, g.u, -22, g.n, 0);
+				ctx.beginPath();
+				ctx.moveTo(ca[0], ca[1]); ctx.lineTo(ea[0], ea[1]);
+				ctx.moveTo(cb[0], cb[1]); ctx.lineTo(eb[0], eb[1]);
+				ctx.stroke();
+			});
+		} else {							// brackets: longer and further out as the line gets wider
+			t = markerWidth(set.width, g.k);
+			pad = Math.max(18, 2.5 * t);
+			ln = Math.max(22, 5 * t);
+			[1, -1].forEach(function (sgn) {
+				var ca = at(g.p1, g.u, -pad, g.n, pad * sgn);
+				var cb = at(g.p2, g.u, pad, g.n, pad * sgn);
+				prims.push(['line', ca, at(ca, g.u, ln, g.n, 0)]);
+				prims.push(['line', cb, at(cb, g.u, -ln, g.n, 0)]);
+			});
+			paint(ctx, prims, set.colour, t);
+		}
+	}
+
+	// ---- drawing ----
+
+	function redraw() {
+		if (!initialised || !canvas) {
+			return;
+		}
+		var dpr = window.devicePixelRatio || 1;
+		var cssW = canvas.clientWidth;
+		var cssH = canvas.clientHeight;
+		if (cssW < 10 || cssH < 10) {
+			return;
+		}
+		if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+			canvas.width = Math.round(cssW * dpr);
+			canvas.height = Math.round(cssH * dpr);
+		}
+		var ctx = canvas.getContext('2d');
+		var list = real.length ? real : [streak()];
+		var set = readSettings();
+		var cx = (list[0].p1[0] + list[0].p2[0]) / 2;
+		var cy = (list[0].p1[1] + list[0].p2[1]) / 2;
+		if (real.length && focus) {
+			cx = focus[0];
+			cy = focus[1];
+		}
+
+		if (zoom === 'fit') {
+			view.scale = Math.min(cssW / native.w, cssH / native.h);
+			view.ox = (native.w - cssW / view.scale) / 2;
+			view.oy = (native.h - cssH / view.scale) / 2;
+		} else {
+			view.scale = 1;
+			view.ox = cx - cssW / 2;
+			view.oy = cy - cssH / 2;
+		}
+
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		ctx.fillStyle = '#111';
+		ctx.fillRect(0, 0, canvas.width, canvas.height);
+		ctx.setTransform(view.scale * dpr, 0, 0, view.scale * dpr, -view.ox * view.scale * dpr, -view.oy * view.scale * dpr);
+		if (image) {
+			ctx.drawImage(image, 0, 0);
+		} else {
+			ctx.fillStyle = '#16131a';
+			ctx.fillRect(0, 0, native.w, native.h);
+		}
+		if (!real.length) {
+			drawMeteor(ctx, list[0]);
+		}
+		list.forEach(function (s) {
+			drawMarker(ctx, s, set);
+		});
+
+		var info = (image ? imageName + ', ' : 'No image loaded, drawn as ') + native.w + ' x ' + native.h + ' pixels. ';
+		info += zoom === 'fit'
+			? 'Whole image at ' + Math.round(view.scale * 100) + '%, about what a thumbnail shows. '
+			: 'Shown at 100%: one image pixel is one screen pixel. ';
+		if (saved && savedIndex >= 0 && saved[savedIndex]) {
+			info += 'Saved meteor ' + (savedIndex + 1) + ' of ' + saved.length + stampText(saved[savedIndex].time) + '. ';
+		}
+		if (real.length) {
+			info += (real.length === 1 ? 'The marker is on the meteor' : 'The markers are on the ' + real.length + ' meteors') +
+				' the module detected in this image. Click the image to look somewhere else.';
+		} else {
+			info += (note ? note + ' ' : '') + 'The meteor is made up. Click the image to move it.';
+		}
+		$root.find('.meteor-marker-preview-info').text(info);
+		$root.find('[data-mp="rotate"], [data-mp="shorter"], [data-mp="longer"]').prop('disabled', real.length > 0);
+		updateSavedButtons();
+	}
+
+	// '20261207191136' -> ', 2026-12-07 19:11:36'
+	function stampText(stamp) {
+		var m = String(stamp || '').match(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/);
+		return m ? ', ' + m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5] + ':' + m[6] : '';
+	}
+
+	function updateSavedButtons() {
+		var known = saved !== null;
+		$root.find('[data-mp="previous"]').prop('disabled', known && (saved.length === 0 || savedIndex === 0));
+		$root.find('[data-mp="next"]').prop('disabled', !known || savedIndex < 0 || savedIndex >= saved.length - 1);
+		$root.find('[data-mp="latest"]').prop('disabled', known && (saved.length === 0 || savedIndex === saved.length - 1));
+	}
+
+	// ---- meteors the module recorded ----
+
+	// The module's json entries -> streaks inside this image. Anything malformed is dropped.
+	function toStreaks(entries) {
+		var out = [];
+		(Array.isArray(entries) ? entries : []).forEach(function (e) {
+			var ok = e && Array.isArray(e.p1) && Array.isArray(e.p2) && e.p1.length === 2 && e.p2.length === 2;
+			var v = ok ? [+e.p1[0], +e.p1[1], +e.p2[0], +e.p2[1]] : [];
+			if (ok && v.every(isFinite) && v[0] >= 0 && v[2] >= 0 && v[1] >= 0 && v[3] >= 0 &&
+				v[0] <= native.w && v[2] <= native.w && v[1] <= native.h && v[3] <= native.h) {
+				out.push({ p1: [v[0], v[1]], p2: [v[2], v[3]], len: Math.sqrt(Math.pow(v[2] - v[0], 2) + Math.pow(v[3] - v[1], 2)) });
+			}
+		});
+		return out;
+	}
+
+	function getJson(url) {
+		return $.ajax({ url: url, type: 'GET', dataType: 'json', cache: false });
+	}
+
+	// Look for what the module recorded for the image at 'url': first the json it saves
+	// beside the meteor image in images/<day>/meteors/, then the Website's meteors.json.
+	function findRecorded(url, sequence) {
+		var path = String(url).split('?')[0];
+		var m = path.match(/^(.*\/)[^\/]*?(\d{14})(?:-marked)?\.\w+$/);
+		if (!m) {
+			note = '';		// not a captured image with a time in its name (the current image)
+			return;
+		}
+		var folder = m[1];
+		var stamp = m[2];
+		var inMeteors = /\/meteors\/(?:marked\/)?$/.test(folder);
+		var sidecar = (inMeteors ? folder.replace(/marked\/$/, '') : folder + 'meteors/') + 'meteors-' + stamp + '.json';
+		var use = function (entries) {
+			if (sequence !== loadSequence) {
+				return true;
+			}
+			var found = toStreaks(entries);
+			if (!found.length) {
+				return false;
+			}
+			real = found;
+			focus = [(found[0].p1[0] + found[0].p2[0]) / 2, (found[0].p1[1] + found[0].p2[1]) / 2];
+			redraw();
+			return true;
+		};
+		var none = function () {
+			if (sequence === loadSequence) {
+				note = 'The module recorded no meteor for this image.';
+				redraw();
+			}
+		};
+		getJson(sidecar).done(function (entries) {
+			if (!use(entries)) {
+				none();
+			}
+		}).fail(function () {
+			getJson(WEBSITE_METEORS + 'meteors.json').done(function (log) {
+				var entries = (Array.isArray(log) ? log : []).filter(function (e) {
+					return e && String(e.time) === stamp;
+				});
+				if (!use(entries)) {
+					none();
+				}
+			}).fail(none);
+		});
+	}
+
+	function loadImage(url, name, entries, index) {
+		var sequence = ++loadSequence;
+		var img = new Image();
+		savedIndex = typeof index === 'number' ? index : -1;
+		updateSavedButtons();
+		img.onload = function () {
+			if (sequence !== loadSequence) {
+				return;
+			}
+			image = img;
+			imageName = name;
+			native.w = img.naturalWidth;
+			native.h = img.naturalHeight;
+			meteor.len = 0;
+			real = [];
+			focus = null;
+			note = '';
+			if (entries) {
+				real = toStreaks(entries);
+				if (real.length) {
+					focus = [(real[0].p1[0] + real[0].p2[0]) / 2, (real[0].p1[1] + real[0].p2[1]) / 2];
+				}
+			}
+			redraw();
+			if (!real.length) {
+				findRecorded(url, sequence);
+			}
+		};
+		img.onerror = function () {
+			if (sequence !== loadSequence) {
+				return;
+			}
+			var text = 'Could not load ' + name + '.';
+			if (saved && savedIndex >= 0) {
+				text = 'Saved meteor ' + (savedIndex + 1) + ' of ' + saved.length + stampText(saved[savedIndex].time) +
+					': its image ' + name + ' is no longer there. Use Previous meteor or Next meteor to go on.';
+			}
+			$root.find('.meteor-marker-preview-info').text(text);
+		};
+		img.src = url;
+	}
+
+	// The Website's meteors.json lists one entry per streak. Group them into one per
+	// saved image, oldest first, and hand the list to 'then'. Read once per dialog.
+	function withSaved(then) {
+		if (saved !== null) {
+			then();
+			return;
+		}
+		getJson(WEBSITE_METEORS + 'meteors.json').done(function (log) {
+			var byTime = {};
+			saved = [];
+			(Array.isArray(log) ? log : []).forEach(function (e) {
+				if (!e || !e.time || !e.file || !/^[\w.-]+$/.test(String(e.file))) {
+					return;
+				}
+				var key = String(e.time);
+				if (!byTime[key]) {
+					byTime[key] = { time: key, file: String(e.file), entries: [] };
+					saved.push(byTime[key]);
+				}
+				byTime[key].entries.push(e);
+			});
+			saved.sort(function (a, b) {
+				return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0);
+			});
+			then();
+		}).fail(function () {
+			$root.find('.meteor-marker-preview-info').text('No saved meteors were found in the Website\'s meteors folder.');
+		});
+	}
+
+	// Show one of the saved meteors on the image saved with it. where: 'latest',
+	// 'previous' or 'next', counted from the one in the preview.
+	function loadSaved(where) {
+		withSaved(function () {
+			if (!saved.length) {
+				$root.find('.meteor-marker-preview-info').text('No saved meteors were found.');
+				updateSavedButtons();
+				return;
+			}
+			var i = saved.length - 1;
+			if (where === 'previous' && savedIndex >= 0) {
+				i = Math.max(0, savedIndex - 1);
+			} else if (where === 'next' && savedIndex >= 0) {
+				i = Math.min(saved.length - 1, savedIndex + 1);
+			}
+			loadImage(WEBSITE_METEORS + saved[i].file, saved[i].file, saved[i].entries, i);
+		});
+	}
+
+	// A captured image's path -> the URL the WebUI serves it at.
+	function urlFromPath(path) {
+		var i = String(path).lastIndexOf('/images/');
+		return i === -1 ? '' : String(path).slice(i);
+	}
+
+	function setupPicker() {
+		if (typeof $.fn.allskyImagePicker !== 'function') {
+			$root.find('[data-mp="choose"]').prop('disabled', true).attr('title', 'The image picker is unavailable.');
+			return;
+		}
+		// Outside the settings form, so its hidden input is not saved as a setting.
+		$picker = $('<span style="display:none;">' +
+			'<input type="hidden" class="js-allsky-image-picker-input">' +
+			'<button type="button" class="js-allsky-image-picker-button"></button></span>').appendTo('body');
+		$picker.allskyImagePicker({
+			title: 'Choose an image for the marker preview',
+			topLevelFoldersOnly: true,
+			excludeTestFolders: true
+		});
+		var instance = $picker.data('allskyImagePicker');
+		pickerModal = instance && instance.modalElement;
+		if (pickerModal) {
+			// Closing the picker must not unlock page scrolling under the settings dialog.
+			pickerModal.on('hidden.bs.modal', function () {
+				if ($('.modal.in').length) {
+					$('body').addClass('modal-open');
+				}
+			});
+		}
+		$picker.find('.js-allsky-image-picker-input').on('change', function () {
+			var path = this.value;
+			var file = instance && instance.selectedFile;
+			var url = (file && file.url) || urlFromPath(path);
+			this.value = '';
+			if (path && url) {
+				loadImage(url, path.split('/').pop());
+			}
+		});
+	}
+
+	function bindControls() {
+		$root.on('click', '[data-mp="choose"]', function () {
+			if ($picker) {
+				$picker.find('.js-allsky-image-picker-button').trigger('click');
+			}
+		});
+		$root.on('click', '[data-mp="latest"], [data-mp="previous"], [data-mp="next"]', function () {
+			loadSaved($(this).attr('data-mp'));
+		});
+		$root.on('click', '[data-mp-zoom]', function () {
+			zoom = $(this).attr('data-mp-zoom');
+			$root.find('[data-mp-zoom]').removeClass('active');
+			$(this).addClass('active');
+			redraw();
+		});
+		$root.on('click', '[data-mp="rotate"]', function () {
+			meteor.angle = (meteor.angle + 30) % 180;
+			redraw();
+		});
+		$root.on('click', '[data-mp="shorter"], [data-mp="longer"]', function () {
+			var k = Math.max(native.w, native.h) / REF;
+			var len = (meteor.len > 0 ? meteor.len : 200 * k) * ($(this).attr('data-mp') === 'longer' ? 1.5 : 1 / 1.5);
+			meteor.len = Math.max(40 * k, Math.min(1200 * k, len));
+			redraw();
+		});
+		$(canvas).on('click', function (e) {
+			var rect = canvas.getBoundingClientRect();
+			var x = view.ox + (e.clientX - rect.left) / view.scale;
+			var y = view.oy + (e.clientY - rect.top) / view.scale;
+			if (real.length) {		// real meteors stay where they are: move the view instead
+				focus = [Math.max(0, Math.min(native.w, x)), Math.max(0, Math.min(native.h, y))];
+				if (zoom === 'fit') {
+					zoom = 'full';
+					$root.find('[data-mp-zoom]').removeClass('active').filter('[data-mp-zoom="full"]').addClass('active');
+				}
+				redraw();
+				return;
+			}
+			meteor.fx = Math.max(0.02, Math.min(0.98, x / native.w));
+			meteor.fy = Math.max(0.02, Math.min(0.98, y / native.h));
+			redraw();
+		});
+
+		var fields = fieldSel('marker_type') + ', ' + fieldSel('marker_colour') + ', ' + fieldSel('marker_width');
+		$(document).on('change' + NS + ' input' + NS + ' keyup' + NS, fields, function () {
+			pickedColour = null;
+			redraw();
+		});
+		// The colour picker reports the colour while it is dragged, before the field changes.
+		$(document).on('move.spectrum' + NS, fieldSel('marker_colour'), function (e, colour) {
+			if (colour && typeof colour.toHexString === 'function') {
+				pickedColour = colour.toHexString();
+				redraw();
+			}
+		});
+		$(window).on('resize' + NS, redraw);
+	}
+
+	// Returns true once the preview is up, so callers can stop retrying.
+	function tryInit() {
+		if (initialised) {
+			return true;
+		}
+		var candidates = $('.meteor-marker-preview').filter(function () {
+			return $(this).is(':visible') && $(this).width() > 50;
+		});
+		if (!candidates.length) {
+			return false;
+		}
+		$root = candidates.first();
+		canvas = $root.find('.meteor-marker-preview-canvas')[0];
+		if (!canvas) {
+			return false;
+		}
+		initialised = true;
+		setupPicker();
+		bindControls();
+		redraw();
+
+		// Start with the current image, so the preview has the camera's own size.
+		$.ajax({
+			url: 'includes/moduleutil.php?request=ModuleBaseData',
+			type: 'GET',
+			dataType: 'json',
+			cache: false
+		}).done(function (data) {
+			if (data && data.filename && !image) {
+				loadImage(data.filename + (data.filename.indexOf('?') === -1 ? '?' : '&') + '_ts=' + Date.now(), 'Current image');
+			}
+		});
+		return true;
+	}
+
+	// The preview is on a tab that is hidden at first: whatever shows the dialog
+	// or the tab, one of these catches it. The poll is the fallback.
+	$(document).on('shown.bs.modal' + NS + ' shown.bs.tab' + NS, function () {
+		if (!tryInit()) {
+			return;
+		}
+		redraw();
+	});
+	$(document).on('click' + NS, function () {
+		setTimeout(function () {
+			if (tryInit()) {
+				redraw();
+			}
+		}, 100);
+	});
+	pollTimer = setInterval(function () {
+		if (tryInit()) {
+			clearInterval(pollTimer);
+			pollTimer = null;
+		} else if ($('.meteor-marker-preview').length === 0) {
+			destroy();		// the dialog was removed before the preview ever started
+		}
+	}, 500);
+	tryInit();
+})();
+</script>

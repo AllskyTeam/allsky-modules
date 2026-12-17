@@ -146,7 +146,21 @@ fail because tree interiors are smooth and averaging washes out their texture.
 | Upload to Remote Website | on | Upload each hit via Allsky's `upload.sh` |
 | Save Rejected-Candidate Crops | on | Save a labelling crop of every *rejected* streak (into `vetoed/`) as the negative examples for a future classifier |
 | Browse in the Allsky WebUI | on | Also file each meteor under `images/<day>/meteors/` so the WebUI's **Meteors** page can browse it day by day — see [Output](#output) |
-| Save Marked Copy | on | Extra copy with brackets *around* the streak, plus its thumbnail (the WebUI's *Use Marked Meteors* option needs both) |
+| Save Marked Copy | on | Extra copy with a marker *around* the streak, plus its thumbnail (the WebUI's *Use Marked Meteors* option needs both) |
+| Marker Type | Brackets | How the marked copy marks a meteor: *Brackets*, a pair of short lines beside each end of the streak; a *Circle* around the whole streak, which is easy to find on a thumbnail, but a long faint trail passes under the ring; an *Open circle*, the ring left open where the trail crosses it; an *Open box*, the corners of a box around the streak; or an *Arrow* pointing at the middle of the streak from beside it |
+| Marker Colour | yellow | Colour of the marker on the marked copy |
+| Marker Width | `0` | Line width of the marker in pixels of the saved image. `0` = automatic: the width follows the image size (10 pixels on a 3552 pixel image), so the marker still shows when a large image is scaled down to a thumbnail. `2` gives the brackets the thin lines they had before |
+
+Below these three settings a **Marker preview** draws the marker on an image as the module
+would, following the settings as you change them. It starts with the current image; *Choose
+image* opens the WebUI's image picker, so you can try the marker on any of your captured images
+at their own size. *Latest meteor*, *Previous meteor* and *Next meteor* step through the meteors
+the module saved. Each button says what it does when the mouse rests on it. If the module
+recorded meteors for the image, the marker is drawn on those real streaks; otherwise on a
+made-up meteor, which you can move by clicking the image, for example to the edge. *100%* shows
+the image pixel for pixel, *Whole image* shows about what a thumbnail does. The preview shows
+what was detected when the image was taken; it does not run the detector (that is what
+`tools/replay_night.py` is for).
 
 **Clear nights are the hard case.** Star scintillation and slight frame shake make
 bright stars flicker into short streaks that share a meteor's appear-then-disappear
@@ -315,7 +329,7 @@ runs last wins.
 
 Meteor colour encodes composition — green from magnesium/oxygen, yellow/orange from
 sodium/iron, blue-white for fast trails. The gallery image is therefore never
-painted over; the optional marked copy draws brackets *around* the streak, never on
+painted over; the optional marked copy draws its marker *around* the streak, never on
 it.
 
 ### Arming the fragmented-trail veto
