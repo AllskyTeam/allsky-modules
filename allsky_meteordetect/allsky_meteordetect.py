@@ -25,13 +25,14 @@ import math
 import time
 import shutil
 import subprocess
+from datetime import datetime, timedelta
 import cv2
 import numpy as np
 
 metaData = {
     "name": "Meteor Detection (temporal)",
     "description": "Detects meteors via frame differencing and separates them from satellites/aircraft",
-    "version": "v1.0.2",
+    "version": "v1.1.0",
     "events": [
         "night"
     ],
@@ -95,8 +96,10 @@ metaData = {
         "circle_filter": "false",
         "upload_remote": "true",
         "outputdir": "",
-        "save_webui": "true",
         "save_marked": "true",
+        "marker_type": "brackets",
+        "marker_colour": "255,255,0",
+        "marker_width": "0",
         "save_vetoed": "true",
         "save_debug": "false",
         "debug": "false"
@@ -322,35 +325,55 @@ metaData = {
         "upload_remote": {
             "tab": "Saving",
             "required": "false",
-            "description": "Upload to Remote Website",
-            "help": "If the remote website is enabled, upload each meteor image + thumbnail to it (folder 'meteors')",
+            "description": "Upload Meteors",
+            "help": "Enable to upload the meteor images, marked and unmarked, to an Allsky Website: the local Allsky Website, the remote Allsky Website, or both, whichever you use (folder 'meteors'). The images are saved in images/<day>/meteors/ either way, where the WebUI's Meteors page shows them.",
             "type": {"fieldtype": "checkbox"}
         },
         "outputdir": {
             "tab": "Saving",
             "required": "false",
             "description": "Output Folder",
-            "help": "Where meteor images are written (with a thumbnails/ subfolder). Empty = website meteors folder."
-        },
-        "save_webui": {
-            "tab": "Saving",
-            "required": "false",
-            "description": "Browse in the Allsky WebUI",
-            "help": "Also file each meteor under images/<day>/meteors/ (image, marked copy and a per-meteor json sidecar, with the thumbnails in the sibling images/<day>/meteorsthumbnails/) so the Allsky WebUI 'Meteors' page can browse it day by day. The website folder above is still written either way — the remote upload and the per-night charts read that one.",
-            "type": {"fieldtype": "checkbox"}
+            "help": "Folder for meteors.json, meteors_vetoed.json and the rejected-candidate crops, and for the copy of the meteor images when 'Upload Meteors' is on. Empty = the local Allsky Website's meteors folder, which is where the Night Recap and Sky Traffic modules look for the two json files. The meteor images themselves are always saved in images/<day>/meteors/."
         },
         "save_marked": {
             "tab": "Saving",
             "required": "false",
             "description": "Save Marked Copy",
-            "help": "Save a second copy with brackets AROUND the streak (never over it), plus its thumbnail. The gallery image always stays untouched. Needed for the WebUI's 'Use Marked Meteors' option, which links the marked thumbnail without checking that it exists.",
+            "help": "Save a second copy with a marker AROUND the streak (never over it), plus its thumbnail. The gallery image always stays untouched. Needed for the WebUI's 'Use Marked Meteors' option, which links the marked thumbnail without checking that it exists.",
             "type": {"fieldtype": "checkbox"}
+        },
+        "marker_type": {
+            "tab": "Saving",
+            "required": "false",
+            "description": "Marker Type",
+            "help": "How a meteor is marked on the marked copy. 'Brackets' draws a pair of short lines beside each end of the streak. 'Circle' draws a ring around the whole streak, which is easy to find on a thumbnail, but a long faint trail passes under the ring. 'Open circle' is the ring left open where the trail crosses it. 'Open box' draws the corners of a box around the streak. 'Arrow' points at the middle of the streak from beside it. The preview below shows each of them.",
+            "type": {"fieldtype": "select", "values": "brackets|Brackets,circle|Circle,opencircle|Open circle,openbox|Open box,arrow|Arrow"}
+        },
+        "marker_colour": {
+            "tab": "Saving",
+            "required": "false",
+            "description": "Marker Color",
+            "help": "The color of the marker on the marked copy.",
+            "type": {"fieldtype": "colour"}
+        },
+        "marker_width": {
+            "tab": "Saving",
+            "required": "false",
+            "description": "Marker Width",
+            "help": "Line width of the marker in pixels of the saved image. 0 = automatic: the width follows the image size (10 pixels on a 3552 pixel image), so the marker still shows when a large image is scaled down to a thumbnail. 2 gives the brackets the thin lines they had before.",
+            "type": {"fieldtype": "spinner", "min": 0, "max": 40, "step": 1}
+        },
+        "marker_preview": {
+            "tab": "Saving",
+            "source": "file",
+            "file": "marker_preview.html",
+            "type": {"fieldtype": "html"}
         },
         "save_vetoed": {
             "tab": "Saving",
             "required": "false",
             "description": "Save Rejected-Candidate Crops",
-            "help": "Save a small crop around every REJECTED streak (into a 'vetoed/' subfolder) and record it in meteors_vetoed.json. These are the negative examples (aircraft / satellite / artifact) — labelling them on the website builds the training set for a future classifier. Uploaded to the remote 'meteors/vetoed' folder when remote upload is on.",
+            "help": "Save a small crop around every REJECTED streak (into a 'vetoed/' subfolder) and record it in meteors_vetoed.json. These are the negative examples (aircraft / satellite / artifact) — labelling them on the local Allsky Website builds the training set for a future classifier. Uploaded to the remote Allsky Website's 'meteors/vetoed' folder when 'Upload Meteors' is on and you use a remote Allsky Website.",
             "type": {"fieldtype": "checkbox"}
         },
         "save_debug": {
@@ -383,7 +406,7 @@ metaData = {
                     "Temporal meteor detection: the difference between consecutive images removes stars and static clouds; streaks are found and classified across neighbouring images, so satellites and aircraft that continue are rejected. Works with noisy sensors (single-pixel noise is removed before the cloud gate) and follows streaks the fisheye bends",
                     "Filters against false detections: dashed trails, recurring spots, trailed stars, twinkling bright stars, Moon glare spikes, clouds and scintillation; fragmented trails, edge glow, the traffic filter (satellites and aircraft known to Sky Traffic) and the great-circle filter (a satellite or aircraft continuing far away in the image before or after) in shadow mode until armed",
                     "Shower attribution by the radiant the streak points back to, with a fisheye calibration",
-                    "Meteors saved in true colour with thumbnails, browsable on the WebUI's Meteors page and the Website, optional upload to the remote website; marked copies kept in a subfolder so the Website shows each meteor once; rejected streaks saved as crops for review",
+                    "Meteors saved in true colour with thumbnails, browsable on the WebUI's Meteors page and the local Allsky Website, optional upload to the remote Allsky Website; marked copies kept in a subfolder so the local Allsky Website shows each meteor once; rejected streaks saved as crops for review",
                     "Tools: detection mask builder, fisheye calibration that identifies the stars itself, overlay alignment, and a night replay to test settings",
                     "Values in the Allsky database with charts, and in the Overlay Editor (AS_METEOR*)"
                 ]
@@ -396,6 +419,20 @@ metaData = {
                 "changes": [
                     "Remove default for mask",
                     "Use the allsky shared mask loader"
+                ]
+            }
+        ],
+        "v1.1.0": [
+            {
+                "author": "chvvkumar",
+                "authorurl": "https://github.com/chvvkumar",
+                "changes": [
+                    "Marker Type option for the marked copy: brackets (as before, the default), circle, open circle, open box or arrow",
+                    "Marker Color and Marker Width options for the marked copy. The width now follows the image size by default, so the marker still shows on a thumbnail of a large image",
+                    "Preview of the marker in the module's settings, on an image you choose from your captured images",
+                    "Meteor images, marked and unmarked, are always saved in images/<day>/meteors/, like Allsky's other images. They are copied to the local Allsky Website only when 'Upload Meteors' is on, so they no longer take the space twice when the Website is not used. The 'Browse in the Allsky WebUI' setting is gone; 'Upload to Remote Website' is now 'Upload Meteors' and covers the local and the remote Allsky Website",
+                    "With no copy going to the local Allsky Website, the meteor images earlier versions saved there are moved to images/<day>/ on the first run, so Allsky's cleanup of old days removes them in time. meteors.json, meteors_vetoed.json and the rejected crops stay",
+                    "The module stops with an error when ALLSKY_IMAGES, ALLSKY_SCRIPTS or ALLSKY_WEBSITE is missing, and no longer assumes a folder under ~/allsky"
                 ]
             }
         ]
@@ -589,8 +626,8 @@ def _onStar(cx, cy, maglim, radius):
 
 def _saveVetoThumb(vetoeddir, img_path, stamp, cand):
     """Save a small crop around a REJECTED streak so it can be human-labelled
-    (aircraft / satellite / artifact) on the website — the negative examples for a
-    future classifier. Crops from the same full frame the meteor image comes from.
+    (aircraft / satellite / artifact) on the local Allsky Website — the negative examples
+    for a future classifier. Crops from the same full frame the meteor image comes from.
     Returns the filename (or None). Never raises."""
     try:
         img = cv2.imread(img_path)
@@ -618,8 +655,8 @@ def _saveVetoThumb(vetoeddir, img_path, stamp, cand):
 
 def _logVetoed(outdir, stamp, cand, reason, detail, thumb=None, name=None):
     """Append a rejected streak to a rolling meteors_vetoed.json for tuning/validation.
-    `thumb` (if given) is the crop filename so the website can show it for labelling;
-    `name` is the satellite or aircraft the streak was matched to."""
+    `thumb` (if given) is the crop filename so the local Allsky Website can show it for
+    labelling; `name` is the satellite or aircraft the streak was matched to."""
     try:
         path = os.path.join(outdir, "meteors_vetoed.json")
         try:
@@ -641,14 +678,13 @@ def _logVetoed(outdir, stamp, cand, reason, detail, thumb=None, name=None):
 
 
 def _uploadVetoed(outdir, vetoeddir, thumb_fnames):
-    """Upload rejected-candidate crops + the vetoed index to the remote website
+    """Upload rejected-candidate crops + the vetoed index to the remote Allsky Website
     (remote <imagedir>/meteors/vetoed/). The remote 'meteors/vetoed' folder must
     already exist — upload.sh does not create directories. Never raises."""
     try:
         if str(s.getSetting("useremotewebsite")).lower() not in ("true", "1", "yes", "on"):
             return
-        scripts = s.getEnvironmentVariable("ALLSKY_SCRIPTS") or \
-            os.path.join(s.getEnvironmentVariable("ALLSKY_HOME") or os.path.expanduser("~/allsky"), "scripts")
+        scripts = s.getEnvironmentVariable("ALLSKY_SCRIPTS", fatal=True)
         uploader = os.path.join(scripts, "upload.sh")
         if not os.path.isfile(uploader):
             return
@@ -1043,19 +1079,167 @@ def _writeState(st):
         s.log(0, f"ERROR: meteordetect could not write state: {ex}")
 
 
-def _drawBrackets(img, streak, colour=(0, 255, 255)):
-    """Draw a rotated bounding bracket AROUND the streak, never over it."""
-    p1 = np.array(streak["p1"]); p2 = np.array(streak["p2"])
+MARKER_COLOUR = (0, 255, 255)      # BGR yellow, the colour the marker always had
+
+
+def _markerColour(value, default=MARKER_COLOUR):
+    """The Marker Color setting as a BGR tuple for OpenCV. The WebUI saves a colour as
+    'R,G,B'; '#rrggbb' and '#rgb' are accepted too. Anything else gives the default."""
+    try:
+        text = str(value).strip()
+        if text.startswith("#"):
+            h = text[1:]
+            if len(h) == 3:
+                h = "".join(c * 2 for c in h)
+            if len(h) != 6:
+                return default
+            rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+        else:
+            rgb = [int(float(v)) for v in text.split(",")]
+        if len(rgb) != 3 or any(v < 0 or v > 255 for v in rgb):
+            return default
+        return (rgb[2], rgb[1], rgb[0])
+    except Exception:
+        return default
+
+
+# The markers below are also drawn, with the same sizes, by the preview in the module's
+# settings (allsky_meteordetect/marker_preview.html). Change both together.
+
+def _markerGeom(img, streak):
+    """What every marker is built from: the streak's ends and centre, the unit vectors along
+    it (u) and across it (n), its length, and the image scale k (sizes were tuned on a
+    3552 px image)."""
+    p1 = np.array(streak["p1"], dtype=float); p2 = np.array(streak["p2"], dtype=float)
     d = p2 - p1
-    L = np.hypot(*d) + 1e-6
-    perp = np.array([-d[1], d[0]]) / L
-    pad = 18
-    a = p1 - d / L * pad; b = p2 + d / L * pad
+    L = float(np.hypot(*d))
+    u = d / (L + 1e-6)
+    n = np.array([-u[1], u[0]])
+    k = max(img.shape[:2]) / 3552.0
+    return p1, p2, (p1 + p2) / 2, u, n, L, k
+
+
+def _markerWidth(width, k):
+    """Line width in pixels: the Marker Width setting, or one that follows the image size."""
+    return int(width) if width and int(width) > 0 else max(3, int(round(10 * k)))
+
+
+def _markerClear(t, k):
+    """How far a marker that goes around the streak stays from it: 110 pixels on a 3552
+    pixel image, and more when a wide line on a small image needs it, so the line never
+    reaches the streak."""
+    return max(110 * k, 0.75 * t + 4)
+
+
+def _markerPaint(img, prims, colour, t):
+    """Draw the marker's lines, arcs and arrows: first a dark edge, then the colour on top,
+    so the marker still shows on a bright sky."""
+    def pt(v):
+        return tuple(int(x) for x in np.round(v))
+    for col, th in (((0, 0, 0), t + max(2, int(round(0.4 * t)))), (colour, t)):
+        for p in prims:
+            if p[0] == "line":
+                cv2.line(img, pt(p[1]), pt(p[2]), col, th, cv2.LINE_AA)
+            elif p[0] == "circle":
+                cv2.circle(img, pt(p[1]), int(round(p[2])), col, th, cv2.LINE_AA)
+            elif p[0] == "arc":
+                r = int(round(p[2]))
+                cv2.ellipse(img, pt(p[1]), (r, r), 0, p[3], p[4], col, th, cv2.LINE_AA)
+            elif p[0] == "arrow":
+                cv2.arrowedLine(img, pt(p[1]), pt(p[2]), col, th, cv2.LINE_AA, tipLength=0.35)
+
+
+def _markBrackets(img, streak, colour, width=0):
+    """Brackets: two short lines beside each end of the streak. They get longer and move
+    further out as the line gets wider, so they stay beside the streak. A Marker Width of
+    1 or 2 draws the thin brackets this module drew before the width could be set."""
+    if width and int(width) <= 2:
+        p1 = np.array(streak["p1"]); p2 = np.array(streak["p2"])
+        d = p2 - p1
+        L = np.hypot(*d) + 1e-6
+        perp = np.array([-d[1], d[0]]) / L
+        pad = 18
+        a = p1 - d / L * pad; b = p2 + d / L * pad
+        for sgn in (1, -1):
+            o = perp * pad * sgn
+            ca, cb = a + o, b + o
+            cv2.line(img, tuple(ca.astype(int)), tuple((ca + d / L * 22).astype(int)), colour, int(width))
+            cv2.line(img, tuple(cb.astype(int)), tuple((cb - d / L * 22).astype(int)), colour, int(width))
+        return
+    p1, p2, c, u, n, L, k = _markerGeom(img, streak)
+    t = _markerWidth(width, k)
+    pad = max(18.0, 2.5 * t); ln = max(22.0, 5.0 * t)
+    a = p1 - u * pad; b = p2 + u * pad
+    prims = []
     for sgn in (1, -1):
-        o = perp * pad * sgn
-        ca, cb = a + o, b + o
-        cv2.line(img, tuple(ca.astype(int)), tuple((ca + d / L * 22).astype(int)), colour, 2)
-        cv2.line(img, tuple(cb.astype(int)), tuple((cb - d / L * 22).astype(int)), colour, 2)
+        prims.append(("line", a + n * pad * sgn, a + n * pad * sgn + u * ln))
+        prims.append(("line", b + n * pad * sgn, b + n * pad * sgn - u * ln))
+    _markerPaint(img, prims, colour, t)
+
+
+def _markCircle(img, streak, colour, width=0):
+    """A ring around the whole streak. Easy to find on a thumbnail, but a trail that runs
+    on past the detected streak passes under the ring."""
+    p1, p2, c, u, n, L, k = _markerGeom(img, streak)
+    t = _markerWidth(width, k)
+    _markerPaint(img, [("circle", c, L / 2 + _markerClear(t, k))], colour, t)
+
+
+def _markOpenCircle(img, streak, colour, width=0):
+    """The ring, left open where the streak's line crosses it, so a trail that runs on
+    past the detected streak is not covered."""
+    p1, p2, c, u, n, L, k = _markerGeom(img, streak)
+    t = _markerWidth(width, k)
+    r = L / 2 + _markerClear(t, k)
+    ang = math.degrees(math.atan2(u[1], u[0]))
+    gap = min(60.0, max(12.0, math.degrees(math.asin(min(1.0, (60 * k + t) / r)))))   # half of each opening
+    _markerPaint(img, [("arc", c, r, a0 + gap, a0 + 180 - gap) for a0 in (ang, ang + 180)], colour, t)
+
+
+def _markOpenBox(img, streak, colour, width=0):
+    """Open box: the four corners of a box around the streak, turned to follow it."""
+    p1, p2, c, u, n, L, k = _markerGeom(img, streak)
+    t = _markerWidth(width, k)
+    clear = _markerClear(t, k)
+    a = L / 2 + clear                       # half the box's length, along the streak
+    b = max(clear, 0.4 * a)                 # half its width
+    leg = min(0.35 * a, 90 * k)
+    side = max(0.0, min(leg, b - (60 * k + t)))   # the end legs stop short of the streak's line
+    prims = []
+    for sn in (1, -1):
+        for su in (1, -1):
+            q = c + u * a * su + n * b * sn
+            prims.append(("line", q, q - u * leg * su))
+            prims.append(("line", q, q - n * side * sn))
+    _markerPaint(img, prims, colour, t)
+
+
+def _markArrow(img, streak, colour, width=0):
+    """An arrow beside the streak, pointing at its middle and stopping short of it. It is
+    on the side towards the centre of the image, so it cannot leave the image."""
+    p1, p2, c, u, n, L, k = _markerGeom(img, streak)
+    t = _markerWidth(width, k)
+    centre = np.array([img.shape[1] / 2.0, img.shape[0] / 2.0])
+    if np.dot(centre - c, n) < 0:
+        n = -n
+    _markerPaint(img, [("arrow", c + n * (300 * k + 6 * t), c + n * (70 * k + t))], colour, t)
+
+
+# Marker Type setting -> function(img, streak, colour, width). To add a marker, write its
+# function, add it here and to the "values" of marker_type in metaData, and draw it in
+# allsky_meteordetect/marker_preview.html.
+MARKERS = {
+    "brackets": _markBrackets,
+    "circle": _markCircle,
+    "opencircle": _markOpenCircle,
+    "openbox": _markOpenBox,
+    "arrow": _markArrow,
+}
+
+
+def _drawMarker(img, streak, marker="brackets", colour=MARKER_COLOUR, width=0):
+    """Mark the streak AROUND it, never over it. width 0 = each marker's own width."""
+    MARKERS.get(str(marker).strip().lower(), _markBrackets)(img, streak, colour, width)
 
 
 def _safeRemove(path):
@@ -1074,6 +1258,10 @@ def _writeJson(path, data):
         s.log(1, f"WARNING: meteordetect could not write {os.path.basename(path)}: {ex}")
 
 
+# ALLSKY_IMAGES, ALLSKY_SCRIPTS and ALLSKY_WEBSITE are read with fatal=True: Allsky sets
+# them itself, so a missing one is an error. No path is guessed: the images may have been
+# moved, for example to an SSD, and then ~/allsky/images is not where they are.
+
 def _currentDay():
     """Allsky's day-folder name. saveImage.sh exports DATE_NAME immediately before it runs
     flow-runner.py and that name already carries the 12-hour offset, so it stays on the
@@ -1088,41 +1276,101 @@ def _currentDay():
 # plural like the day's own thumbnails/ (not the singular keogramthumbnail/ pattern) -
 # settled on AllskyTeam/allsky#5227 and matched by meteors.php and functions.php there.
 WEBUI_THUMB_DIR = "meteorsthumbnails"
-MARKED_DIR = "marked"      # marked copies in the website folder, kept apart from the gallery images
+MARKED_DIR = "marked"      # marked copies in the local Allsky Website, kept apart from the gallery images
 
 
-def _webUIDayDir(day):
-    """images/<day>/meteors — the folder the Allsky WebUI 'Meteors' page browses."""
-    if not day:
-        return None
-    images = s.getEnvironmentVariable("ALLSKY_IMAGES") or \
-        os.path.join(s.getEnvironmentVariable("ALLSKY_HOME") or os.path.expanduser("~/allsky"), "images")
-    return os.path.join(images, day, "meteors")
+def _dayDirs(day):
+    """(images/<day>/meteors, images/<day>/meteorsthumbnails): where a day's meteors and
+    their thumbnails are saved, and where the Allsky WebUI's Meteors page reads them."""
+    base = os.path.join(s.getEnvironmentVariable("ALLSKY_IMAGES", fatal=True), day)
+    return os.path.join(base, "meteors"), os.path.join(base, WEBUI_THUMB_DIR)
 
 
-def _copyToWebUI(day, stamp, fname, outdir, thumbdir, entries, save_marked):
-    """Mirror one saved meteor into images/<day>/ for the WebUI browser: the images and
-    json into meteors/, the thumbnails into the sibling meteorsthumbnails/.
-    Copies the already-encoded files rather than re-encoding them. Never raises."""
+def _websiteFiles(day, stamp, outdir):
+    """One saved meteor's files as (file in images/<day>/, the folder its copy goes to in
+    outdir, the local Allsky Website's meteors folder). That has its own layout:
+    thumbnails in thumbnails/, and the marked copy in marked/, because the local Allsky
+    Website's Meteors page lists every image in the folder, so beside the gallery image
+    each meteor showed up twice."""
+    daydir, daythumbs = _dayDirs(day)
+    fname, marked = f"meteors-{stamp}.jpg", f"meteors-{stamp}-marked.jpg"
+    markeddir = os.path.join(outdir, MARKED_DIR)
+    return ((os.path.join(daydir, fname), outdir),
+            (os.path.join(daythumbs, fname), os.path.join(outdir, "thumbnails")),
+            (os.path.join(daydir, f"meteors-{stamp}.json"), outdir),
+            (os.path.join(daydir, marked), markeddir),
+            (os.path.join(daythumbs, marked), os.path.join(markeddir, "thumbnails")))
+
+
+def _dayOf(stamp):
+    """Allsky's day folder for the time stamp in a file name, with the same 12-hour shift
+    as DATE_NAME: an image taken at 02:00 belongs to the day before."""
+    return (datetime.strptime(stamp, "%Y%m%d%H%M%S") - timedelta(hours=12)).strftime("%Y%m%d")
+
+
+_WEBSITE_METEOR = re.compile(r"meteors-(\d{14})(?:-marked)?\.(?:jpg|json)")
+
+
+def _moveFromWebsite(outdir):
+    """Move the meteor images that versions before v1.1.0 saved in the local Allsky
+    Website's meteors folder to images/<day>/, where they are saved now. Called when the
+    local Allsky Website gets no copy: left there, they would never be cleaned up.
+
+    The images, thumbnails, marked copies and json sidecars go; meteors.json,
+    meteors_vetoed.json and vetoed/ stay. A file that is already in images/<day>/ ('Browse
+    in the Allsky WebUI' was on) is only deleted here. Folders of days Allsky has already
+    cleaned up come back, until its next cleanup. Runs once, noted in the state file; that
+    is in Allsky's tmp folder, so it looks again after a reboot and finds nothing.
+    Never raises."""
     try:
-        daydir = _webUIDayDir(day)
-        if not daydir:
+        if _readState().get("website_moved"):
             return
-        os.makedirs(daydir, exist_ok=True)
-        daythumbs = os.path.join(os.path.dirname(daydir), WEBUI_THUMB_DIR)
-        os.makedirs(daythumbs, exist_ok=True)
-        sources = [(fname, outdir, thumbdir)]
-        if save_marked:
-            markeddir = os.path.join(outdir, MARKED_DIR)
-            sources.append((f"meteors-{stamp}-marked.jpg", markeddir, os.path.join(markeddir, "thumbnails")))
-        for name, imgdir, thdir in sources:
-            for src, dst in ((os.path.join(imgdir, name), os.path.join(daydir, name)),
-                             (os.path.join(thdir, name), os.path.join(daythumbs, name))):
-                if os.path.isfile(src):
-                    shutil.copy2(src, dst)
-        _writeJson(os.path.join(daydir, f"meteors-{stamp}.json"), entries)
+        moved = deleted = left = 0
+        for sub, thumbs in (("", 0), ("thumbnails", 1), (MARKED_DIR, 0), (os.path.join(MARKED_DIR, "thumbnails"), 1)):
+            folder = os.path.join(outdir, sub)
+            for name in (os.listdir(folder) if os.path.isdir(folder) else []):
+                mm = _WEBSITE_METEOR.fullmatch(name)
+                src = os.path.join(folder, name)
+                if not mm or not os.path.isfile(src):
+                    continue
+                try:
+                    dstdir = _dayDirs(_dayOf(mm.group(1)))[thumbs]
+                    dst = os.path.join(dstdir, name)
+                    if not os.path.exists(dst):
+                        os.makedirs(dstdir, exist_ok=True)
+                        # ponytail: a rename when images/ is on the same disk; on another disk
+                        # (an SSD) this copies every file within one frame's run, once
+                        shutil.move(src, dst)
+                        moved += 1
+                    elif os.path.isfile(dst) and os.path.getsize(dst) == os.path.getsize(src):
+                        os.remove(src)
+                        deleted += 1
+                    else:
+                        left += 1           # a different file of that name: keep both
+                except Exception as ex:
+                    left += 1
+                    s.log(1, f"WARNING: meteordetect could not move {src}: {ex}")
+        st = _readState()
+        st["website_moved"] = True
+        _writeState(st)
+        if moved or deleted or left:
+            s.log(1, f"INFO: meteordetect moved {moved} meteor file(s) from {outdir} to images/<day>/, "
+                     f"deleted {deleted} that were already there, left {left}")
     except Exception as ex:
-        s.log(1, f"WARNING: meteordetect could not populate the WebUI folder for {day}: {ex}")
+        s.log(1, f"WARNING: meteordetect could not move the meteors out of {outdir}: {ex}")
+
+
+def _copyToWebsite(day, stamp, outdir):
+    """Copy one saved meteor from images/<day>/ into outdir, the local Allsky Website's
+    meteors folder. Copies the already-encoded files rather than re-encoding them.
+    Never raises."""
+    try:
+        for src, dstdir in _websiteFiles(day, stamp, outdir):
+            if os.path.isfile(src):
+                os.makedirs(dstdir, exist_ok=True)
+                shutil.copy2(src, dstdir)
+    except Exception as ex:
+        s.log(1, f"WARNING: meteordetect could not copy meteors-{stamp} to {outdir}: {ex}")
 
 
 def _countTonight(count):
@@ -1140,8 +1388,7 @@ def _countTonight(count):
         return int(count)
 
 
-def _publishVariables(count, moving=0, vetoed=0, saved_stamp=None, saved_day=None,
-                      save_webui=True, outdir=None, peak=0):
+def _publishVariables(count, moving=0, vetoed=0, saved_stamp=None, saved_day=None, peak=0):
     """Publish this frame's result as Allsky variables, under the same names Allsky's
     built-in meteor module uses (AS_METEORCOUNT, AS_METEORIMAGE, AS_METEORIMAGEPATH,
     AS_METEORIMAGEURL), so an overlay, MQTT feed or anything else built on those keeps
@@ -1155,12 +1402,8 @@ def _publishVariables(count, moving=0, vetoed=0, saved_stamp=None, saved_day=Non
     image = path = url = ""
     if saved_stamp:
         image = f"meteors-{saved_stamp}.jpg"
-        daydir = _webUIDayDir(saved_day) if save_webui else None
-        if daydir:
-            path = os.path.join(daydir, image)
-            url = f"/images/{saved_day}/{WEBUI_THUMB_DIR}/{image}"
-        elif outdir:
-            path = os.path.join(outdir, image)
+        path = os.path.join(_dayDirs(saved_day)[0], image)
+        url = f"/images/{saved_day}/{WEBUI_THUMB_DIR}/{image}"
     values = {"AS_METEORCOUNT": int(count), "AS_METEORNIGHT": _countTonight(count),
               "AS_METEORPEAK": int(peak or 0), "AS_METEORIMAGE": image,
               "AS_METEORIMAGEPATH": path, "AS_METEORIMAGEURL": url,
@@ -1177,37 +1420,37 @@ def _publishVariables(count, moving=0, vetoed=0, saved_stamp=None, saved_day=Non
         s.log(1, f"WARNING: meteordetect could not publish its variables: {ex}")
 
 
-def _saveMeteor(img_path, stamp, streaks, outdir, thumbdir, save_marked,
-                day=None, save_webui=True):
+def _saveMeteor(img_path, stamp, streaks, outdir, save_marked, day, to_website=False,
+                marker="brackets", marker_colour=MARKER_COLOUR, marker_width=0):
     """Save the pristine true-colour meteor image + thumbnail + json. Returns 1/0.
 
-    Two destinations, because two consumers read different layouts:
-      * outdir / thumbdir        - the website folder; the remote upload and the
-                                   per-night charts read the rolling meteors.json there
-      * images/<day>/meteors/    - what the Allsky WebUI 'Meteors' page browses (thumbnails
-                                   in the sibling meteorsthumbnails/); it wants
-                                   one json sidecar per image, not a rolling log
+      * images/<day>/meteors/    - always: the images, with the thumbnails in the sibling
+                                   meteorsthumbnails/ and one json sidecar per image.
+                                   The Allsky WebUI's 'Meteors' page browses it
+      * outdir                   - the local Allsky Website's meteors folder, or the
+                                   Output Folder: always the rolling meteors.json, which the per-night
+                                   charts and the Night Recap and Sky Traffic modules
+                                   read; with to_website also a copy of the images
     """
     img = cv2.imread(img_path)
     if img is None:
         return 0
-    os.makedirs(thumbdir, exist_ok=True)
+    daydir, daythumbs = _dayDirs(day)
+    os.makedirs(daydir, exist_ok=True)
+    os.makedirs(daythumbs, exist_ok=True)
+    os.makedirs(outdir, exist_ok=True)
     fname = f"meteors-{stamp}.jpg"
-    cv2.imwrite(os.path.join(outdir, fname), img)                       # GALLERY: untouched colours
-    cv2.imwrite(os.path.join(thumbdir, fname),
+    cv2.imwrite(os.path.join(daydir, fname), img)                       # GALLERY: untouched colours
+    cv2.imwrite(os.path.join(daythumbs, fname),
                 cv2.resize(img, (0, 0), fx=0.25, fy=0.25))
     if save_marked:
         marked = img.copy()
         for m in streaks:
-            _drawBrackets(marked, m)                                    # brackets AROUND, never over
+            _drawMarker(marked, m, marker, marker_colour, marker_width)   # AROUND, never over
         marked_name = f"meteors-{stamp}-marked.jpg"
-        # In a subfolder: the Website's Meteors page lists every image in the folder,
-        # so beside the gallery image each meteor showed up twice.
-        markeddir = os.path.join(outdir, MARKED_DIR)
-        os.makedirs(os.path.join(markeddir, "thumbnails"), exist_ok=True)
-        cv2.imwrite(os.path.join(markeddir, marked_name), marked)
+        cv2.imwrite(os.path.join(daydir, marked_name), marked)
         # the WebUI links the marked THUMBNAIL without checking it exists, so write it too
-        cv2.imwrite(os.path.join(markeddir, "thumbnails", marked_name),
+        cv2.imwrite(os.path.join(daythumbs, marked_name),
                     cv2.resize(marked, (0, 0), fx=0.25, fy=0.25))
 
     showers = _activeShowers(stamp)
@@ -1229,7 +1472,7 @@ def _saveMeteor(img_path, stamp, streaks, outdir, thumbdir, save_marked,
             entries[-1]["circle"] = True
 
     # per-image sidecar: just this image's streaks, which is what the WebUI browser reads
-    _writeJson(os.path.join(outdir, f"meteors-{stamp}.json"), entries)
+    _writeJson(os.path.join(daydir, f"meteors-{stamp}.json"), entries)
 
     logpath = os.path.join(outdir, "meteors.json")
     try:
@@ -1239,27 +1482,27 @@ def _saveMeteor(img_path, stamp, streaks, outdir, thumbdir, save_marked,
     log.extend(entries)
     _writeJson(logpath, log[-2000:])
 
-    if save_webui:
-        _copyToWebUI(day, stamp, fname, outdir, thumbdir, entries, save_marked)
+    if to_website:
+        _copyToWebsite(day, stamp, outdir)
     return 1
 
 
-def _uploadRemote(outdir, thumbdir, fname):
-    """Upload a saved meteor image + thumbnail to the remote website via Allsky's upload.sh.
-    Mirrors how keograms are uploaded. Never raises."""
+def _uploadRemote(day, outdir, fname):
+    """Upload a saved meteor image + thumbnail to the remote Allsky Website via Allsky's
+    upload.sh. Mirrors how keograms are uploaded. Never raises."""
     try:
         if str(s.getSetting("useremotewebsite")).lower() not in ("true", "1", "yes", "on"):
             return
-        scripts = s.getEnvironmentVariable("ALLSKY_SCRIPTS") or \
-            os.path.join(s.getEnvironmentVariable("ALLSKY_HOME") or os.path.expanduser("~/allsky"), "scripts")
+        scripts = s.getEnvironmentVariable("ALLSKY_SCRIPTS", fatal=True)
         uploader = os.path.join(scripts, "upload.sh")
         if not os.path.isfile(uploader):
             return
         base = (s.getSetting("remotewebsiteimagedir") or "").rstrip("/")
         remote_dir = f"{base}/meteors" if base else "meteors"
+        daydir, daythumbs = _dayDirs(day)
         for local, rdir, remote_name, tag in (
-            (os.path.join(outdir, fname), remote_dir, fname, "Meteor"),
-            (os.path.join(thumbdir, fname), remote_dir + "/thumbnails", fname, "MeteorThumb"),
+            (os.path.join(daydir, fname), remote_dir, fname, "Meteor"),
+            (os.path.join(daythumbs, fname), remote_dir + "/thumbnails", fname, "MeteorThumb"),
             # the index that drives the chart + gallery — without it the remote
             # page has the images but no data, so both stay empty. It MUST keep its
             # own name on the remote: passing the image's fname here (the old bug)
@@ -1323,22 +1566,28 @@ def meteordetect(params, event):
     circle_filter = _truthy(params.get("circle_filter", False))     # off = shadow (log, no veto)
     cur_t0, cur_exp = _imageTime(), _exposure()
     star_maglim = s.asfloat(params.get("star_maglim", 5.0))
-    upload_remote = _truthy(params.get("upload_remote", True))
+    upload = _truthy(params.get("upload_remote", True))     # 'Upload Meteors'; the name is from when it was remote only
     save_vetoed = _truthy(params.get("save_vetoed", True))
-    save_webui = _truthy(params.get("save_webui", True))
     # save_debug is the old name for the same thing; honour it so an existing config
     # that switched it on keeps getting marked copies.
     save_marked = _truthy(params.get("save_marked", True)) or _truthy(params.get("save_debug", False))
+    marker = str(params.get("marker_type", "brackets")).strip().lower()
+    marker_colour = _markerColour(params.get("marker_colour", ""))
+    try:
+        marker_width = max(0, min(40, int(float(params.get("marker_width", 0) or 0))))
+    except (TypeError, ValueError):
+        marker_width = 0
     debug = _truthy(params.get("debug", False))
 
+    # outdir: meteors.json, meteors_vetoed.json and the rejected crops, always. The meteor
+    # images are in images/<day>/; a copy goes to outdir only when it is uploaded there:
+    # to the local Allsky Website if that is in use, or to the folder the user named.
     outdir = params["outputdir"].strip()
+    to_website = upload and (bool(outdir) or _truthy(s.getSetting("uselocalwebsite")))
     if not outdir:
-        website = s.getEnvironmentVariable("ALLSKY_WEBSITE")
-        if not website:
-            website = os.path.join(s.getEnvironmentVariable("ALLSKY_HOME") or os.path.expanduser("~/allsky"),
-                                   "html", "allsky")
-        outdir = os.path.join(website, "meteors")
-    thumbdir = os.path.join(outdir, "thumbnails")
+        outdir = os.path.join(s.getEnvironmentVariable("ALLSKY_WEBSITE", fatal=True), "meteors")
+        if not to_website:
+            _moveFromWebsite(outdir)        # what earlier versions saved there; a named folder is left alone
     vetoeddir = os.path.join(outdir, "vetoed")
 
     if debug:
@@ -1547,17 +1796,17 @@ def meteordetect(params, event):
                 _veto(cand, "edge-shadow", cand["edge_d"])
             keep.append(cand)
         if keep:
-            n = _saveMeteor(entry["img_path"], entry["stamp"], keep,
-                            outdir, thumbdir, save_marked,
-                            entry.get("day") or _currentDay(), save_webui)
+            day = entry.get("day") or _currentDay()
+            n = _saveMeteor(entry["img_path"], entry["stamp"], keep, outdir, save_marked,
+                            day, to_website, marker, marker_colour, marker_width)
             saved += n
             if n:
-                last_saved = (entry["stamp"], entry.get("day") or _currentDay())
+                last_saved = (entry["stamp"], day)
                 peak_max = max([peak_max] + [k.get("peak") or 0 for k in keep])
-            if n and upload_remote:
-                _uploadRemote(outdir, thumbdir, f"meteors-{entry['stamp']}.jpg")
+            if n and upload:
+                _uploadRemote(day, outdir, f"meteors-{entry['stamp']}.jpg")
         _safeRemove(entry["img_path"])
-    if upload_remote and veto_thumbs:
+    if upload and veto_thumbs:
         _uploadVetoed(outdir, vetoeddir, veto_thumbs)
 
     # --- 2) collect NEW candidates from the current frame (deferred to next frame) ---
@@ -1596,7 +1845,7 @@ def meteordetect(params, event):
     state["last_t0"], state["last_exp"] = cur_t0, cur_exp
     _writeState(state)
 
-    _publishVariables(saved, moving, vetoed, last_saved[0], last_saved[1], save_webui, outdir, peak_max)
+    _publishVariables(saved, moving, vetoed, last_saved[0], last_saved[1], peak_max)
     result = (f"{saved} meteor(s) confirmed, {moving} moving rejected, "
               f"{vetoed} artifact(s) vetoed, {len(new_cands)} new candidate(s) pending, "
               f"{len(streaks)} streak(s) total")

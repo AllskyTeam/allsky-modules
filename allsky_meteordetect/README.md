@@ -143,10 +143,26 @@ fail because tree interiors are smooth and averaging washes out their texture.
 | Glare Angle Tolerance | `6`° | How close to the direction away from the light a streak must point |
 | Traffic Filter (arm) | off | Reject a streak that lies along the track a known satellite or aircraft took during that exposure. Needs the **Sky Traffic** module in the same flow. **Off = shadow mode**: logged as `traffic-shadow` with the name, and the saved meteor records `traffic`. See below |
 | Great-Circle Filter (arm) | off | Reject a streak that lies on one great circle with a streak in the image before or after, however far apart: a satellite or aircraft that crossed the highest part of its path between two exposures. Needs the fisheye calibration. **Off = shadow mode**: logged as `circle-shadow`, and the saved meteor records `circle`. See below |
-| Upload to Remote Website | on | Upload each hit via Allsky's `upload.sh` |
+| Upload Meteors | on | Upload each hit, marked and unmarked, to an Allsky Website: the local Allsky Website, the remote Allsky Website (via Allsky's `upload.sh`), or both, whichever you use. See [Output](#output) |
+| Output Folder | empty | Folder for `meteors.json`, `meteors_vetoed.json`, the rejected crops and, with *Upload Meteors* on, the copy of the meteor images. Empty = the local Allsky Website's `meteors` folder |
 | Save Rejected-Candidate Crops | on | Save a labelling crop of every *rejected* streak (into `vetoed/`) as the negative examples for a future classifier |
-| Browse in the Allsky WebUI | on | Also file each meteor under `images/<day>/meteors/` so the WebUI's **Meteors** page can browse it day by day — see [Output](#output) |
-| Save Marked Copy | on | Extra copy with brackets *around* the streak, plus its thumbnail (the WebUI's *Use Marked Meteors* option needs both) |
+| Save Marked Copy | on | Extra copy with a marker *around* the streak, plus its thumbnail (the WebUI's *Use Marked Meteors* option needs both) |
+| Marker Type | Brackets | How the marked copy marks a meteor: *Brackets*, a pair of short lines beside each end of the streak; a *Circle* around the whole streak, which is easy to find on a thumbnail, but a long faint trail passes under the ring; an *Open circle*, the ring left open where the trail crosses it; an *Open box*, the corners of a box around the streak; or an *Arrow* pointing at the middle of the streak from beside it |
+| Marker Color | yellow | Color of the marker on the marked copy |
+| Marker Width | `0` | Line width of the marker in pixels of the saved image. `0` = automatic: the width follows the image size (10 pixels on a 3552 pixel image), so the marker still shows when a large image is scaled down to a thumbnail. `2` gives the brackets the thin lines they had before |
+
+Below these three settings a **Marker preview** draws the marker on an image as the module
+would, following the settings as you change them. It starts with the current image; *Choose
+image* opens the WebUI's image picker, so you can try the marker on any of your captured images
+at their own size. *Latest meteor*, *Previous meteor* and *Next meteor* step through the meteors
+the module saved. They take the list from `meteors.json` in the local Allsky Website's `meteors`
+folder and the images from `images/<day>/meteors/`; with an *Output Folder* set, `meteors.json`
+is elsewhere and these three buttons find nothing. Each button says what it does when the mouse rests on it. If the module
+recorded meteors for the image, the marker is drawn on those real streaks; otherwise on a
+made-up meteor, which you can move by clicking the image, for example to the edge. *100%* shows
+the image pixel for pixel, *Whole image* shows about what a thumbnail does. The preview shows
+what was detected when the image was taken; it does not run the detector (that is what
+`tools/replay_night.py` is for).
 
 **Clear nights are the hard case.** Star scintillation and slight frame shake make
 bright stars flicker into short streaks that share a meteor's appear-then-disappear
@@ -241,30 +257,8 @@ your own camera with `calibrate_fisheye.py`; the package does not ship one.
 
 ## Output
 
-Each hit is written to **two** places, because the website and the WebUI want
-different layouts.
-
-**Website folder** (`meteors/`, the source for the remote upload and the per-night
-charts):
-
-- **`meteors-<timestamp>.jpg`**, named like the image it is in (`image-<timestamp>.jpg`, the start of the exposure), plus a thumbnail in `meteors/thumbnails/` —
-  picked up automatically by Allsky's meteor gallery page. **The gallery image keeps
-  the meteor's true colours, untouched.**
-- **`marked/meteors-<timestamp>-marked.jpg`** and its thumbnail in
-  `marked/thumbnails/`, when *Save Marked Copy* is on. They are in a subfolder
-  so the Website's Meteors page, which lists every image in the folder, doesn't
-  show each meteor twice. Marked copies saved by earlier versions next to the
-  gallery images can be deleted:
-  `rm ~/allsky/html/allsky/meteors/*-marked.jpg ~/allsky/html/allsky/meteors/thumbnails/*-marked.jpg`
-  (the WebUI's copies under `images/<day>/` are separate and stay).
-- **`meteors.json`** — a rolling log of
-  `{time, file, length, angle, elong, peak, frag_n, frag_ext, showers, radiant}`
-  for later statistics (`showers` = active by date, `radiant` = geometric
-  attribution if calibrated, `frag_n` = collinear-fragment shadow metric).
-- Optional remote-website upload of each hit.
-
-**Allsky WebUI folder** (under `images/<day>/`, when *Browse in the Allsky WebUI*
-is on) — the layout the WebUI's **Meteors** page reads:
+Each hit is saved under `images/<day>/`, like Allsky's other images. This is the
+layout the WebUI's **Meteors** page reads:
 
 ```
 images/<day>/meteors/meteors-<timestamp>.jpg
@@ -274,13 +268,47 @@ images/<day>/meteorsthumbnails/meteors-<timestamp>.jpg
 images/<day>/meteorsthumbnails/meteors-<timestamp>-marked.jpg
 ```
 
-- **`meteors-<timestamp>.json`** — a sidecar holding *only that image's* streaks
-  (same fields as the rolling log). The WebUI reads one file per image rather than
-  scanning a rolling log, so the sidecar exists alongside it, not instead of it.
+- **`meteors-<timestamp>.jpg`** is named like the image it is in
+  (`image-<timestamp>.jpg`, the start of the exposure). **It keeps the meteor's true
+  colours, untouched.**
+- **`meteors-<timestamp>.json`** is a sidecar holding *only that image's* streaks
+  (same fields as the rolling log below). The WebUI reads one file per image rather
+  than scanning a rolling log.
 - **Thumbnails sit in the sibling `meteorsthumbnails/`**, not in a `thumbnails/`
-  subfolder of `meteors/` — that is where the WebUI's Meteors page reads them. The
-  website folder above keeps its own `meteors/thumbnails/`, which its gallery page
-  expects.
+  subfolder of `meteors/`. That is where the WebUI's Meteors page reads them.
+
+**The local Allsky Website's `meteors` folder** (or the *Output Folder* you set). Two things are always written there:
+
+- **`meteors.json`**, a rolling log of
+  `{time, file, length, angle, elong, peak, frag_n, frag_ext, showers, radiant}`
+  for later statistics (`showers` = active by date, `radiant` = geometric
+  attribution if calibrated, `frag_n` = collinear-fragment shadow metric). The
+  per-night charts and the Night Recap and Sky Traffic modules read it.
+- **`meteors_vetoed.json`** and the crops in `vetoed/`, when *Save
+  Rejected-Candidate Crops* is on.
+
+With *Upload Meteors* on, each hit is also copied there, if you use the local Allsky
+Website or set an *Output Folder*, and uploaded to the remote Allsky Website, if you
+use one:
+
+- **`meteors-<timestamp>.jpg`** and its json, plus a thumbnail in
+  `meteors/thumbnails/`, picked up by the local Allsky Website's Meteors page.
+- **`marked/meteors-<timestamp>-marked.jpg`** and its thumbnail in
+  `marked/thumbnails/`, when *Save Marked Copy* is on. They are in a subfolder
+  so the local Allsky Website's Meteors page, which lists every image in the folder, doesn't
+  show each meteor twice.
+
+With *Upload Meteors* off, the images exist once, under `images/<day>/`, and are
+removed with the day's other images when Allsky cleans up old days.
+
+**Updating from v1.0.x.** Those versions always saved the meteor images in the local
+Allsky Website's `meteors` folder. If no copy goes to the local Allsky Website now (*Upload Meteors* is off, or
+you don't use the local Allsky Website), the module moves them to `images/<day>/` on its
+first run: images, thumbnails, marked copies and json sidecars. A file that is already
+there is only deleted from the Website's folder. `meteors.json`, `meteors_vetoed.json`
+and `vetoed/` stay. Folders of days that Allsky has already cleaned up come back and
+are removed by its next cleanup. If the copy does go to the local Allsky Website, or you set
+an *Output Folder*, nothing is moved.
 
 The day folder follows Allsky's own convention: it is the night's *evening* date
 (`DATE_NAME`, 12-hour offset), while the file name carries the real timestamp. A
@@ -305,8 +333,7 @@ on those keeps working when you switch to this module:
 
 One difference to the built-in: its image values point at the frame it analysed. Here a
 meteor is only confirmed one frame later, so they point at the **saved meteor image**
-instead. With *Browse in the Allsky WebUI* off, the path points into the website folder
-and the URL stays empty.
+instead.
 
 Run only one of the two meteor modules: both publish `AS_METEORCOUNT`, and whichever
 runs last wins.
@@ -315,7 +342,7 @@ runs last wins.
 
 Meteor colour encodes composition — green from magnesium/oxygen, yellow/orange from
 sodium/iron, blue-white for fast trails. The gallery image is therefore never
-painted over; the optional marked copy draws brackets *around* the streak, never on
+painted over; the optional marked copy draws its marker *around* the streak, never on
 it.
 
 ### Arming the fragmented-trail veto
@@ -478,7 +505,7 @@ $PY $T/replay_night.py 20260917 --set min_length=60  # try a setting without cha
 It tests the **installed** module with the settings of your night flow — the same code and
 the same fisheye calibration that run live — and only the frames Allsky would have
 treated as night. Everything happens in a sandbox folder it prints at the start: no
-detector state, no settings, no website and no overlay variables are touched, and nothing
+detector state, no settings, no Allsky Website and no overlay variables are touched, and nothing
 is uploaded. The marked copies it saves show exactly what was detected.
 
 **How close it gets.** On 2026-09-17 here, the replay found 4 of the 6 meteors the module
@@ -499,7 +526,7 @@ record when a frame was *processed*, replay stamps when it was *captured*, so th
 pairs a live stamp with the latest replayed meteor up to one maximum exposure plus a
 margin before it.
 
-## Aligning the Website's constellation overlay
+## Aligning the Allsky Website's constellation overlay
 
 Allsky's documentation calls aligning the constellation overlay "a trial-and-error effort
 that takes time": guess the overlay's size, nudge its offsets, rotate it, reload, repeat.
@@ -510,8 +537,8 @@ lens best — from the plate solve:
 ```bash
 $PY $T/align_overlay.py                               # print the settings, change nothing
 $PY $T/align_overlay.py --preview image-XXXX.jpg      # mark stars vs. overlay on a night frame
-$PY $T/align_overlay.py --apply                       # write them into the local Website
-$PY $T/align_overlay.py --config ~/allsky/config/remote_configuration.json   # remote Website
+$PY $T/align_overlay.py --apply                       # write them into the local Allsky Website
+$PY $T/align_overlay.py --config ~/allsky/config/remote_configuration.json   # remote Allsky Website
 ```
 
 **How it works.** The overlay is drawn by *virtualsky*, whose zenith-centred projections

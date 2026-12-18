@@ -9,7 +9,7 @@ and what it rejected, and why.
 
 It runs the INSTALLED module -- the same code and the same fisheye calibration that
 run live -- inside a private sandbox. Nothing live is touched: no detector state, no
-settings, no website, no uploads, no overlay variables.
+settings, no Allsky Website, no uploads, no overlay variables.
 
 Usage:
     tools/replay_night.py 20260917
@@ -162,6 +162,17 @@ def _loadDetector(home, module_path, sandbox):
     if not m.STATE_FILE.startswith(sandbox):
         sys.exit(f"ERROR: detector state would go to {m.STATE_FILE}, not the sandbox - aborting")
 
+    # allsky_shared reads variables.json into the environment as soon as a variable is
+    # missing, already while it is imported, and that puts the real folders back. Pin the
+    # sandboxed ones, or the replay saves its meteors over the live ones in images/<night>/.
+    pinned = {"ALLSKY_" + d.upper(): os.path.join(sandbox, d) for d in ("tmp", "images", "extra")}
+    os.environ.update(pinned)
+    real_get = s.getEnvironmentVariable
+    s.getEnvironmentVariable = lambda name, *a, **k: pinned.get(name) or real_get(name, *a, **k)
+    saved_to = m._dayDirs("00000000")[0]
+    if not saved_to.startswith(sandbox):
+        sys.exit(f"ERROR: meteors would be saved to {saved_to}, not the sandbox - aborting")
+
     published = {}
     s.raining = lambda *a, **k: (False, False)
     s.saveExtraData = lambda file_name, extra_data, *a, **k: published.update(extra_data)
@@ -192,19 +203,22 @@ def _nightFrames(folder, night_only, lat, lon, angle):
     return frames
 
 
-def _liveStamps(home, night, outputdir):
-    """Meteors the live module saved for this night, from the website folder (every
-    version writes there), assigned to nights the way Allsky assigns images."""
+def _liveStamps(home, folder, night, outputdir):
+    """Meteors the live module saved for this night: from the night's own meteors folder,
+    and from the local Allsky Website's meteors folder, where versions before v1.1.0
+    saved them. Assigned to
+    nights the way Allsky assigns images."""
     website = outputdir or os.path.join(os.environ.get("ALLSKY_WEBSITE")
                                         or os.path.join(home, "html", "allsky"), "meteors")
-    stamps = []
-    for name in (os.listdir(website) if os.path.isdir(website) else []):
-        mm = METEOR_RE.match(name)
-        if mm:
-            stamp = mm.group(1)
-            evening = (datetime.strptime(stamp, "%Y%m%d%H%M%S") - timedelta(hours=12)).strftime("%Y%m%d")
-            if evening == night:
-                stamps.append(stamp)
+    stamps = set()
+    for where in (os.path.join(folder, "meteors"), website):
+        for name in (os.listdir(where) if os.path.isdir(where) else []):
+            mm = METEOR_RE.match(name)
+            if mm:
+                stamp = mm.group(1)
+                evening = (datetime.strptime(stamp, "%Y%m%d%H%M%S") - timedelta(hours=12)).strftime("%Y%m%d")
+                if evening == night:
+                    stamps.add(stamp)
     return sorted(stamps)
 
 
@@ -253,7 +267,7 @@ def main():
             sys.exit(f"ERROR: --set {item!r}: unknown setting (known: {', '.join(sorted(m.metaData['arguments']))})")
         params[key] = value
     params.update(upload_remote="false", outputdir=os.path.join(sandbox, "website", "meteors"),
-                  save_webui="true", save_marked="true", save_vetoed="true", debug="false")
+                  save_marked="true", save_vetoed="true", debug="false")
 
     lat = _parseLatLon(s.getSetting("latitude"))
     lon = _parseLatLon(s.getSetting("longitude"))
@@ -327,7 +341,7 @@ def main():
         # margin earlier. Matched one-to-one.
         max_exp = float(s.getSetting("nightmaxautoexposure") or 90000) / 1000.0
         window = max_exp + 150.0
-        live = _liveStamps(home, night, live_outputdir)
+        live = _liveStamps(home, folder, night, live_outputdir)
         mine = [st for st, _ in found]
         free, pairs, only_live = list(mine), [], []
         for ls in live:
