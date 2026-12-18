@@ -155,7 +155,9 @@ Below these three settings a **Marker preview** draws the marker on an image as 
 would, following the settings as you change them. It starts with the current image; *Choose
 image* opens the WebUI's image picker, so you can try the marker on any of your captured images
 at their own size. *Latest meteor*, *Previous meteor* and *Next meteor* step through the meteors
-the module saved. Each button says what it does when the mouse rests on it. If the module
+the module saved. They take the list from `meteors.json` in the local Allsky Website's `meteors`
+folder and the images from `images/<day>/meteors/`; with an *Output Folder* set, `meteors.json`
+is elsewhere and these three buttons find nothing. Each button says what it does when the mouse rests on it. If the module
 recorded meteors for the image, the marker is drawn on those real streaks; otherwise on a
 made-up meteor, which you can move by clicking the image, for example to the edge. *100%* shows
 the image pixel for pixel, *Whole image* shows about what a thumbnail does. The preview shows

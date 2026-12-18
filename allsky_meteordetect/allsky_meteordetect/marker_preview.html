@@ -7,7 +7,10 @@ on the marked copy, following the Marker Type, Marker Color and Marker
 Width fields as they change. It starts with the current image; "Choose
 image" opens the WebUI's image picker so the preview can use any captured
 image, at that image's own size. "Latest meteor", "Previous meteor" and
-"Next meteor" step through the meteors the module saved.
+"Next meteor" step through the meteors the module saved: the list is the
+meteors.json in the local Allsky Website's meteors folder, the images are
+in images/<day>/meteors/. With an Output Folder set in the module,
+meteors.json is elsewhere and these buttons find nothing.
 
 If the module recorded meteors for the image (the json it saves beside
 each meteor image, found by the time in the file name), the marker is
@@ -75,9 +78,9 @@ jQuery and the image picker are already loaded by the modules page.
 	var focus = null;			// centre of the 100% view when real streaks are shown
 	var note = '';				// why the made-up meteor is shown, or an error
 	var loadSequence = 0;
-	var saved = null;			// the meteors in the Website's meteors.json, oldest first: {time, file, entries}
+	var saved = null;			// the meteors in meteors.json, oldest first: {time, file, entries}
 	var savedIndex = -1;		// which of them is in the preview; -1 = none
-	var WEBSITE_METEORS = '/allsky/meteors/';	// the module's default output folder
+	var WEBSITE_METEORS = '/allsky/meteors/';	// meteors.json is here, unless an Output Folder is set
 	var pickedColour = null;	// while the colour picker is being dragged
 	var $picker = null;
 	var pickerModal = null;
@@ -370,6 +373,17 @@ jQuery and the image picker are already loaded by the modules page.
 		return m ? ', ' + m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5] + ':' + m[6] : '';
 	}
 
+	// Where the module saved a meteor's image: images/<day>/meteors/. The day is Allsky's
+	// day folder, 12 hours back as DATE_NAME: '20261216054133' -> '20261215'.
+	function dayFolder(stamp) {
+		var m = String(stamp || '').match(/^(\d{4})(\d\d)(\d\d)(\d\d)/);
+		if (!m) {
+			return '';
+		}
+		var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4] - 12);
+		return '/images/' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '/meteors/';
+	}
+
 	function updateSavedButtons() {
 		var known = saved !== null;
 		$root.find('[data-mp="previous"]').prop('disabled', known && (saved.length === 0 || savedIndex === 0));
@@ -398,7 +412,7 @@ jQuery and the image picker are already loaded by the modules page.
 	}
 
 	// Look for what the module recorded for the image at 'url': first the json it saves
-	// beside the meteor image in images/<day>/meteors/, then the Website's meteors.json.
+	// beside the meteor image in images/<day>/meteors/, then meteors.json.
 	function findRecorded(url, sequence) {
 		var path = String(url).split('?')[0];
 		var m = path.match(/^(.*\/)[^\/]*?(\d{14})(?:-marked)?\.\w+$/);
@@ -487,8 +501,8 @@ jQuery and the image picker are already loaded by the modules page.
 		img.src = url;
 	}
 
-	// The Website's meteors.json lists one entry per streak. Group them into one per
-	// saved image, oldest first, and hand the list to 'then'. Read once per dialog.
+	// meteors.json lists one entry per streak. Group them into one per saved image,
+	// oldest first, and hand the list to 'then'. Read once per dialog.
 	function withSaved(then) {
 		if (saved !== null) {
 			then();
@@ -498,7 +512,7 @@ jQuery and the image picker are already loaded by the modules page.
 			var byTime = {};
 			saved = [];
 			(Array.isArray(log) ? log : []).forEach(function (e) {
-				if (!e || !e.time || !e.file || !/^[\w.-]+$/.test(String(e.file))) {
+				if (!e || !e.file || !/^[\w.-]+$/.test(String(e.file)) || !dayFolder(e.time)) {
 					return;
 				}
 				var key = String(e.time);
@@ -513,7 +527,7 @@ jQuery and the image picker are already loaded by the modules page.
 			});
 			then();
 		}).fail(function () {
-			$root.find('.meteor-marker-preview-info').text('No saved meteors were found in the Website\'s meteors folder.');
+			$root.find('.meteor-marker-preview-info').text('No list of saved meteors (meteors.json) was found in the local Allsky Website\'s meteors folder. It is elsewhere if the module has an Output Folder set.');
 		});
 	}
 
@@ -532,7 +546,7 @@ jQuery and the image picker are already loaded by the modules page.
 			} else if (where === 'next' && savedIndex >= 0) {
 				i = Math.min(saved.length - 1, savedIndex + 1);
 			}
-			loadImage(WEBSITE_METEORS + saved[i].file, saved[i].file, saved[i].entries, i);
+			loadImage(dayFolder(saved[i].time) + saved[i].file, saved[i].file, saved[i].entries, i);
 		});
 	}
 
