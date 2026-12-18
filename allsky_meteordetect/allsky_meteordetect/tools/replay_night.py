@@ -9,7 +9,7 @@ and what it rejected, and why.
 
 It runs the INSTALLED module -- the same code and the same fisheye calibration that
 run live -- inside a private sandbox. Nothing live is touched: no detector state, no
-settings, no website, no uploads, no overlay variables.
+settings, no Allsky Website, no uploads, no overlay variables.
 
 Usage:
     tools/replay_night.py 20260917
@@ -194,7 +194,8 @@ def _nightFrames(folder, night_only, lat, lon, angle):
 
 def _liveStamps(home, folder, night, outputdir):
     """Meteors the live module saved for this night: from the night's own meteors folder,
-    and from the website folder, where versions before v1.1.0 saved them. Assigned to
+    and from the local Allsky Website's meteors folder, where versions before v1.1.0
+    saved them. Assigned to
     nights the way Allsky assigns images."""
     website = outputdir or os.path.join(os.environ.get("ALLSKY_WEBSITE")
                                         or os.path.join(home, "html", "allsky"), "meteors")

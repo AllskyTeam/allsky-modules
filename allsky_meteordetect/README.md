@@ -277,8 +277,7 @@ images/<day>/meteorsthumbnails/meteors-<timestamp>-marked.jpg
 - **Thumbnails sit in the sibling `meteorsthumbnails/`**, not in a `thumbnails/`
   subfolder of `meteors/`. That is where the WebUI's Meteors page reads them.
 
-**Website folder** (`meteors/` in the local Allsky Website, or the *Output Folder*
-you set). Two things are always written there:
+**The local Allsky Website's `meteors` folder** (or the *Output Folder* you set). Two things are always written there:
 
 - **`meteors.json`**, a rolling log of
   `{time, file, length, angle, elong, peak, frag_n, frag_ext, showers, radiant}`
@@ -293,22 +292,22 @@ Website or set an *Output Folder*, and uploaded to the remote Allsky Website, if
 use one:
 
 - **`meteors-<timestamp>.jpg`** and its json, plus a thumbnail in
-  `meteors/thumbnails/`, picked up by the Website's Meteors page.
+  `meteors/thumbnails/`, picked up by the local Allsky Website's Meteors page.
 - **`marked/meteors-<timestamp>-marked.jpg`** and its thumbnail in
   `marked/thumbnails/`, when *Save Marked Copy* is on. They are in a subfolder
-  so the Website's Meteors page, which lists every image in the folder, doesn't
+  so the local Allsky Website's Meteors page, which lists every image in the folder, doesn't
   show each meteor twice.
 
 With *Upload Meteors* off, the images exist once, under `images/<day>/`, and are
 removed with the day's other images when Allsky cleans up old days.
 
-**Updating from v1.0.x.** Those versions always saved the meteor images in the Website
-folder. If no copy goes to the local Allsky Website now (*Upload Meteors* is off, or
-you don't use the local Website), the module moves them to `images/<day>/` on its
+**Updating from v1.0.x.** Those versions always saved the meteor images in the local
+Allsky Website's `meteors` folder. If no copy goes to the local Allsky Website now (*Upload Meteors* is off, or
+you don't use the local Allsky Website), the module moves them to `images/<day>/` on its
 first run: images, thumbnails, marked copies and json sidecars. A file that is already
-there is only deleted from the Website folder. `meteors.json`, `meteors_vetoed.json`
+there is only deleted from the Website's folder. `meteors.json`, `meteors_vetoed.json`
 and `vetoed/` stay. Folders of days that Allsky has already cleaned up come back and
-are removed by its next cleanup. If the copy does go to the local Website, or you set
+are removed by its next cleanup. If the copy does go to the local Allsky Website, or you set
 an *Output Folder*, nothing is moved.
 
 The day folder follows Allsky's own convention: it is the night's *evening* date
@@ -506,7 +505,7 @@ $PY $T/replay_night.py 20260917 --set min_length=60  # try a setting without cha
 It tests the **installed** module with the settings of your night flow — the same code and
 the same fisheye calibration that run live — and only the frames Allsky would have
 treated as night. Everything happens in a sandbox folder it prints at the start: no
-detector state, no settings, no website and no overlay variables are touched, and nothing
+detector state, no settings, no Allsky Website and no overlay variables are touched, and nothing
 is uploaded. The marked copies it saves show exactly what was detected.
 
 **How close it gets.** On 2026-09-17 here, the replay found 4 of the 6 meteors the module
@@ -527,7 +526,7 @@ record when a frame was *processed*, replay stamps when it was *captured*, so th
 pairs a live stamp with the latest replayed meteor up to one maximum exposure plus a
 margin before it.
 
-## Aligning the Website's constellation overlay
+## Aligning the Allsky Website's constellation overlay
 
 Allsky's documentation calls aligning the constellation overlay "a trial-and-error effort
 that takes time": guess the overlay's size, nudge its offsets, rotate it, reload, repeat.
@@ -538,8 +537,8 @@ lens best — from the plate solve:
 ```bash
 $PY $T/align_overlay.py                               # print the settings, change nothing
 $PY $T/align_overlay.py --preview image-XXXX.jpg      # mark stars vs. overlay on a night frame
-$PY $T/align_overlay.py --apply                       # write them into the local Website
-$PY $T/align_overlay.py --config ~/allsky/config/remote_configuration.json   # remote Website
+$PY $T/align_overlay.py --apply                       # write them into the local Allsky Website
+$PY $T/align_overlay.py --config ~/allsky/config/remote_configuration.json   # remote Allsky Website
 ```
 
 **How it works.** The overlay is drawn by *virtualsky*, whose zenith-centred projections

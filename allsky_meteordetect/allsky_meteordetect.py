@@ -373,7 +373,7 @@ metaData = {
             "tab": "Saving",
             "required": "false",
             "description": "Save Rejected-Candidate Crops",
-            "help": "Save a small crop around every REJECTED streak (into a 'vetoed/' subfolder) and record it in meteors_vetoed.json. These are the negative examples (aircraft / satellite / artifact) — labelling them on the website builds the training set for a future classifier. Uploaded to the remote 'meteors/vetoed' folder when remote upload is on.",
+            "help": "Save a small crop around every REJECTED streak (into a 'vetoed/' subfolder) and record it in meteors_vetoed.json. These are the negative examples (aircraft / satellite / artifact) — labelling them on the local Allsky Website builds the training set for a future classifier. Uploaded to the remote Allsky Website's 'meteors/vetoed' folder when 'Upload Meteors' is on and you use a remote Allsky Website.",
             "type": {"fieldtype": "checkbox"}
         },
         "save_debug": {
@@ -406,7 +406,7 @@ metaData = {
                     "Temporal meteor detection: the difference between consecutive images removes stars and static clouds; streaks are found and classified across neighbouring images, so satellites and aircraft that continue are rejected. Works with noisy sensors (single-pixel noise is removed before the cloud gate) and follows streaks the fisheye bends",
                     "Filters against false detections: dashed trails, recurring spots, trailed stars, twinkling bright stars, Moon glare spikes, clouds and scintillation; fragmented trails, edge glow, the traffic filter (satellites and aircraft known to Sky Traffic) and the great-circle filter (a satellite or aircraft continuing far away in the image before or after) in shadow mode until armed",
                     "Shower attribution by the radiant the streak points back to, with a fisheye calibration",
-                    "Meteors saved in true colour with thumbnails, browsable on the WebUI's Meteors page and the Website, optional upload to the remote website; marked copies kept in a subfolder so the Website shows each meteor once; rejected streaks saved as crops for review",
+                    "Meteors saved in true colour with thumbnails, browsable on the WebUI's Meteors page and the local Allsky Website, optional upload to the remote Allsky Website; marked copies kept in a subfolder so the local Allsky Website shows each meteor once; rejected streaks saved as crops for review",
                     "Tools: detection mask builder, fisheye calibration that identifies the stars itself, overlay alignment, and a night replay to test settings",
                     "Values in the Allsky database with charts, and in the Overlay Editor (AS_METEOR*)"
                 ]
@@ -625,8 +625,8 @@ def _onStar(cx, cy, maglim, radius):
 
 def _saveVetoThumb(vetoeddir, img_path, stamp, cand):
     """Save a small crop around a REJECTED streak so it can be human-labelled
-    (aircraft / satellite / artifact) on the website — the negative examples for a
-    future classifier. Crops from the same full frame the meteor image comes from.
+    (aircraft / satellite / artifact) on the local Allsky Website — the negative examples
+    for a future classifier. Crops from the same full frame the meteor image comes from.
     Returns the filename (or None). Never raises."""
     try:
         img = cv2.imread(img_path)
@@ -654,8 +654,8 @@ def _saveVetoThumb(vetoeddir, img_path, stamp, cand):
 
 def _logVetoed(outdir, stamp, cand, reason, detail, thumb=None, name=None):
     """Append a rejected streak to a rolling meteors_vetoed.json for tuning/validation.
-    `thumb` (if given) is the crop filename so the website can show it for labelling;
-    `name` is the satellite or aircraft the streak was matched to."""
+    `thumb` (if given) is the crop filename so the local Allsky Website can show it for
+    labelling; `name` is the satellite or aircraft the streak was matched to."""
     try:
         path = os.path.join(outdir, "meteors_vetoed.json")
         try:
@@ -677,7 +677,7 @@ def _logVetoed(outdir, stamp, cand, reason, detail, thumb=None, name=None):
 
 
 def _uploadVetoed(outdir, vetoeddir, thumb_fnames):
-    """Upload rejected-candidate crops + the vetoed index to the remote website
+    """Upload rejected-candidate crops + the vetoed index to the remote Allsky Website
     (remote <imagedir>/meteors/vetoed/). The remote 'meteors/vetoed' folder must
     already exist — upload.sh does not create directories. Never raises."""
     try:
@@ -1275,7 +1275,7 @@ def _currentDay():
 # plural like the day's own thumbnails/ (not the singular keogramthumbnail/ pattern) -
 # settled on AllskyTeam/allsky#5227 and matched by meteors.php and functions.php there.
 WEBUI_THUMB_DIR = "meteorsthumbnails"
-MARKED_DIR = "marked"      # marked copies in the website folder, kept apart from the gallery images
+MARKED_DIR = "marked"      # marked copies in the local Allsky Website, kept apart from the gallery images
 
 
 def _dayDirs(day):
@@ -1286,10 +1286,11 @@ def _dayDirs(day):
 
 
 def _websiteFiles(day, stamp, outdir):
-    """One saved meteor's files as (file in images/<day>/, its folder in the website
-    folder). The website folder has its own layout: thumbnails in thumbnails/, and the
-    marked copy in marked/, because the Website's Meteors page lists every image in the
-    folder, so beside the gallery image each meteor showed up twice."""
+    """One saved meteor's files as (file in images/<day>/, the folder its copy goes to in
+    outdir, the local Allsky Website's meteors folder). That has its own layout:
+    thumbnails in thumbnails/, and the marked copy in marked/, because the local Allsky
+    Website's Meteors page lists every image in the folder, so beside the gallery image
+    each meteor showed up twice."""
     daydir, daythumbs = _dayDirs(day)
     fname, marked = f"meteors-{stamp}.jpg", f"meteors-{stamp}-marked.jpg"
     markeddir = os.path.join(outdir, MARKED_DIR)
@@ -1312,7 +1313,7 @@ _WEBSITE_METEOR = re.compile(r"meteors-(\d{14})(?:-marked)?\.(?:jpg|json)")
 def _moveFromWebsite(outdir):
     """Move the meteor images that versions before v1.1.0 saved in the local Allsky
     Website's meteors folder to images/<day>/, where they are saved now. Called when the
-    Website gets no copy: left there, they would never be cleaned up.
+    local Allsky Website gets no copy: left there, they would never be cleaned up.
 
     The images, thumbnails, marked copies and json sidecars go; meteors.json,
     meteors_vetoed.json and vetoed/ stay. A file that is already in images/<day>/ ('Browse
@@ -1359,8 +1360,9 @@ def _moveFromWebsite(outdir):
 
 
 def _copyToWebsite(day, stamp, outdir):
-    """Copy one saved meteor from images/<day>/ into the website folder. Copies the
-    already-encoded files rather than re-encoding them. Never raises."""
+    """Copy one saved meteor from images/<day>/ into outdir, the local Allsky Website's
+    meteors folder. Copies the already-encoded files rather than re-encoding them.
+    Never raises."""
     try:
         for src, dstdir in _websiteFiles(day, stamp, outdir):
             if os.path.isfile(src):
@@ -1424,7 +1426,8 @@ def _saveMeteor(img_path, stamp, streaks, outdir, save_marked, day, to_website=F
       * images/<day>/meteors/    - always: the images, with the thumbnails in the sibling
                                    meteorsthumbnails/ and one json sidecar per image.
                                    The Allsky WebUI's 'Meteors' page browses it
-      * outdir                   - always the rolling meteors.json, which the per-night
+      * outdir                   - the local Allsky Website's meteors folder, or the
+                                   Output Folder: always the rolling meteors.json, which the per-night
                                    charts and the Night Recap and Sky Traffic modules
                                    read; with to_website also a copy of the images
     """
@@ -1484,8 +1487,8 @@ def _saveMeteor(img_path, stamp, streaks, outdir, save_marked, day, to_website=F
 
 
 def _uploadRemote(day, outdir, fname):
-    """Upload a saved meteor image + thumbnail to the remote website via Allsky's upload.sh.
-    Mirrors how keograms are uploaded. Never raises."""
+    """Upload a saved meteor image + thumbnail to the remote Allsky Website via Allsky's
+    upload.sh. Mirrors how keograms are uploaded. Never raises."""
     try:
         if str(s.getSetting("useremotewebsite")).lower() not in ("true", "1", "yes", "on"):
             return
