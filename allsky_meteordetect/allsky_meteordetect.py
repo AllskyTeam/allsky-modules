@@ -25,6 +25,7 @@ import math
 import time
 import shutil
 import subprocess
+from datetime import datetime, timedelta
 import cv2
 import numpy as np
 
@@ -429,7 +430,8 @@ metaData = {
                     "Marker Type option for the marked copy: brackets (as before, the default), circle, open circle, open box or arrow",
                     "Marker Color and Marker Width options for the marked copy. The width now follows the image size by default, so the marker still shows on a thumbnail of a large image",
                     "Preview of the marker in the module's settings, on an image you choose from your captured images",
-                    "Meteor images, marked and unmarked, are always saved in images/<day>/meteors/, like Allsky's other images. They are copied to the local Allsky Website only when 'Upload Meteors' is on, so they no longer take the space twice when the Website is not used. The 'Browse in the Allsky WebUI' setting is gone; 'Upload to Remote Website' is now 'Upload Meteors' and covers the local and the remote Allsky Website"
+                    "Meteor images, marked and unmarked, are always saved in images/<day>/meteors/, like Allsky's other images. They are copied to the local Allsky Website only when 'Upload Meteors' is on, so they no longer take the space twice when the Website is not used. The 'Browse in the Allsky WebUI' setting is gone; 'Upload to Remote Website' is now 'Upload Meteors' and covers the local and the remote Allsky Website",
+                    "With no copy going to the local Allsky Website, the meteor images earlier versions saved there are moved to images/<day>/ on the first run, so Allsky's cleanup of old days removes them in time. meteors.json, meteors_vetoed.json and the rejected crops stay"
                 ]
             }
         ]
@@ -1298,6 +1300,64 @@ def _websiteFiles(day, stamp, outdir):
             (os.path.join(daythumbs, marked), os.path.join(markeddir, "thumbnails")))
 
 
+def _dayOf(stamp):
+    """Allsky's day folder for the time stamp in a file name, with the same 12-hour shift
+    as DATE_NAME: an image taken at 02:00 belongs to the day before."""
+    return (datetime.strptime(stamp, "%Y%m%d%H%M%S") - timedelta(hours=12)).strftime("%Y%m%d")
+
+
+_WEBSITE_METEOR = re.compile(r"meteors-(\d{14})(?:-marked)?\.(?:jpg|json)")
+
+
+def _moveFromWebsite(outdir):
+    """Move the meteor images that versions before v1.1.0 saved in the local Allsky
+    Website's meteors folder to images/<day>/, where they are saved now. Called when the
+    Website gets no copy: left there, they would never be cleaned up.
+
+    The images, thumbnails, marked copies and json sidecars go; meteors.json,
+    meteors_vetoed.json and vetoed/ stay. A file that is already in images/<day>/ ('Browse
+    in the Allsky WebUI' was on) is only deleted here. Folders of days Allsky has already
+    cleaned up come back, until its next cleanup. Runs once, noted in the state file; that
+    is in Allsky's tmp folder, so it looks again after a reboot and finds nothing.
+    Never raises."""
+    try:
+        if _readState().get("website_moved"):
+            return
+        moved = deleted = left = 0
+        for sub, thumbs in (("", 0), ("thumbnails", 1), (MARKED_DIR, 0), (os.path.join(MARKED_DIR, "thumbnails"), 1)):
+            folder = os.path.join(outdir, sub)
+            for name in (os.listdir(folder) if os.path.isdir(folder) else []):
+                mm = _WEBSITE_METEOR.fullmatch(name)
+                src = os.path.join(folder, name)
+                if not mm or not os.path.isfile(src):
+                    continue
+                try:
+                    dstdir = _dayDirs(_dayOf(mm.group(1)))[thumbs]
+                    dst = os.path.join(dstdir, name)
+                    if not os.path.exists(dst):
+                        os.makedirs(dstdir, exist_ok=True)
+                        # ponytail: a rename when images/ is on the same disk; on another disk
+                        # (an SSD) this copies every file within one frame's run, once
+                        shutil.move(src, dst)
+                        moved += 1
+                    elif os.path.isfile(dst) and os.path.getsize(dst) == os.path.getsize(src):
+                        os.remove(src)
+                        deleted += 1
+                    else:
+                        left += 1           # a different file of that name: keep both
+                except Exception as ex:
+                    left += 1
+                    s.log(1, f"WARNING: meteordetect could not move {src}: {ex}")
+        st = _readState()
+        st["website_moved"] = True
+        _writeState(st)
+        if moved or deleted or left:
+            s.log(1, f"INFO: meteordetect moved {moved} meteor file(s) from {outdir} to images/<day>/, "
+                     f"deleted {deleted} that were already there, left {left}")
+    except Exception as ex:
+        s.log(1, f"WARNING: meteordetect could not move the meteors out of {outdir}: {ex}")
+
+
 def _copyToWebsite(day, stamp, outdir):
     """Copy one saved meteor from images/<day>/ into the website folder. Copies the
     already-encoded files rather than re-encoding them. Never raises."""
@@ -1522,6 +1582,8 @@ def meteordetect(params, event):
     to_website = upload and (bool(outdir) or _truthy(s.getSetting("uselocalwebsite")))
     if not outdir:
         outdir = os.path.join(s.getEnvironmentVariable("ALLSKY_WEBSITE", fatal=True), "meteors")
+        if not to_website:
+            _moveFromWebsite(outdir)        # what earlier versions saved there; a named folder is left alone
     vetoeddir = os.path.join(outdir, "vetoed")
 
     if debug:

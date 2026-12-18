@@ -300,6 +300,15 @@ use one:
 With *Upload Meteors* off, the images exist once, under `images/<day>/`, and are
 removed with the day's other images when Allsky cleans up old days.
 
+**Updating from v1.0.x.** Those versions always saved the meteor images in the Website
+folder. If no copy goes to the local Allsky Website now (*Upload Meteors* is off, or
+you don't use the local Website), the module moves them to `images/<day>/` on its
+first run: images, thumbnails, marked copies and json sidecars. A file that is already
+there is only deleted from the Website folder. `meteors.json`, `meteors_vetoed.json`
+and `vetoed/` stay. Folders of days that Allsky has already cleaned up come back and
+are removed by its next cleanup. If the copy does go to the local Website, or you set
+an *Output Folder*, nothing is moved.
+
 The day folder follows Allsky's own convention: it is the night's *evening* date
 (`DATE_NAME`, 12-hour offset), while the file name carries the real timestamp. A
 meteor at 03:15 on the 19th therefore lands in `images/20260918/` as
