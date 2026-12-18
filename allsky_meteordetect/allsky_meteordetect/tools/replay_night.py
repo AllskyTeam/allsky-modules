@@ -162,6 +162,17 @@ def _loadDetector(home, module_path, sandbox):
     if not m.STATE_FILE.startswith(sandbox):
         sys.exit(f"ERROR: detector state would go to {m.STATE_FILE}, not the sandbox - aborting")
 
+    # allsky_shared reads variables.json into the environment as soon as a variable is
+    # missing, already while it is imported, and that puts the real folders back. Pin the
+    # sandboxed ones, or the replay saves its meteors over the live ones in images/<night>/.
+    pinned = {"ALLSKY_" + d.upper(): os.path.join(sandbox, d) for d in ("tmp", "images", "extra")}
+    os.environ.update(pinned)
+    real_get = s.getEnvironmentVariable
+    s.getEnvironmentVariable = lambda name, *a, **k: pinned.get(name) or real_get(name, *a, **k)
+    saved_to = m._dayDirs("00000000")[0]
+    if not saved_to.startswith(sandbox):
+        sys.exit(f"ERROR: meteors would be saved to {saved_to}, not the sandbox - aborting")
+
     published = {}
     s.raining = lambda *a, **k: (False, False)
     s.saveExtraData = lambda file_name, extra_data, *a, **k: published.update(extra_data)

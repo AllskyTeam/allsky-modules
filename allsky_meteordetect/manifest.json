@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_meteordetect",
-  "generated_utc": "2026-12-18T18:54:19Z",
+  "generated_utc": "2026-12-18T19:24:05Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -45,8 +45,8 @@
       "mode": "755"
     },
     "allsky_meteordetect/tools/replay_night.py": {
-      "sha256": "157f9a5a08be8a159ec2863257e9c1ecc2df63091eb40d3279ab8a2586cb9c58",
-      "size": 16412,
+      "sha256": "ccccb1154ed87cedb27c621156f089e98512d5ae83118f2864ae47fe90fdfd1e",
+      "size": 17124,
       "mode": "755"
     },
     "charts/meteor_brightness_chart.json": {
