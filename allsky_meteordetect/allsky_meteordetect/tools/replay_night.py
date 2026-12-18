@@ -192,19 +192,21 @@ def _nightFrames(folder, night_only, lat, lon, angle):
     return frames
 
 
-def _liveStamps(home, night, outputdir):
-    """Meteors the live module saved for this night, from the website folder (every
-    version writes there), assigned to nights the way Allsky assigns images."""
+def _liveStamps(home, folder, night, outputdir):
+    """Meteors the live module saved for this night: from the night's own meteors folder,
+    and from the website folder, where versions before v1.1.0 saved them. Assigned to
+    nights the way Allsky assigns images."""
     website = outputdir or os.path.join(os.environ.get("ALLSKY_WEBSITE")
                                         or os.path.join(home, "html", "allsky"), "meteors")
-    stamps = []
-    for name in (os.listdir(website) if os.path.isdir(website) else []):
-        mm = METEOR_RE.match(name)
-        if mm:
-            stamp = mm.group(1)
-            evening = (datetime.strptime(stamp, "%Y%m%d%H%M%S") - timedelta(hours=12)).strftime("%Y%m%d")
-            if evening == night:
-                stamps.append(stamp)
+    stamps = set()
+    for where in (os.path.join(folder, "meteors"), website):
+        for name in (os.listdir(where) if os.path.isdir(where) else []):
+            mm = METEOR_RE.match(name)
+            if mm:
+                stamp = mm.group(1)
+                evening = (datetime.strptime(stamp, "%Y%m%d%H%M%S") - timedelta(hours=12)).strftime("%Y%m%d")
+                if evening == night:
+                    stamps.add(stamp)
     return sorted(stamps)
 
 
@@ -253,7 +255,7 @@ def main():
             sys.exit(f"ERROR: --set {item!r}: unknown setting (known: {', '.join(sorted(m.metaData['arguments']))})")
         params[key] = value
     params.update(upload_remote="false", outputdir=os.path.join(sandbox, "website", "meteors"),
-                  save_webui="true", save_marked="true", save_vetoed="true", debug="false")
+                  save_marked="true", save_vetoed="true", debug="false")
 
     lat = _parseLatLon(s.getSetting("latitude"))
     lon = _parseLatLon(s.getSetting("longitude"))
@@ -327,7 +329,7 @@ def main():
         # margin earlier. Matched one-to-one.
         max_exp = float(s.getSetting("nightmaxautoexposure") or 90000) / 1000.0
         window = max_exp + 150.0
-        live = _liveStamps(home, night, live_outputdir)
+        live = _liveStamps(home, folder, night, live_outputdir)
         mine = [st for st, _ in found]
         free, pairs, only_live = list(mine), [], []
         for ls in live:

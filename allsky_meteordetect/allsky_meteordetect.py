@@ -95,7 +95,6 @@ metaData = {
         "circle_filter": "false",
         "upload_remote": "true",
         "outputdir": "",
-        "save_webui": "true",
         "save_marked": "true",
         "marker_type": "brackets",
         "marker_colour": "255,255,0",
@@ -325,22 +324,15 @@ metaData = {
         "upload_remote": {
             "tab": "Saving",
             "required": "false",
-            "description": "Upload to Remote Website",
-            "help": "If the remote website is enabled, upload each meteor image + thumbnail to it (folder 'meteors')",
+            "description": "Upload Meteors",
+            "help": "Enable to upload the meteor images, marked and unmarked, to an Allsky Website: the local Allsky Website, the remote Allsky Website, or both, whichever you use (folder 'meteors'). The images are saved in images/<day>/meteors/ either way, where the WebUI's Meteors page shows them.",
             "type": {"fieldtype": "checkbox"}
         },
         "outputdir": {
             "tab": "Saving",
             "required": "false",
             "description": "Output Folder",
-            "help": "Where meteor images are written (with a thumbnails/ subfolder). Empty = website meteors folder."
-        },
-        "save_webui": {
-            "tab": "Saving",
-            "required": "false",
-            "description": "Browse in the Allsky WebUI",
-            "help": "Also file each meteor under images/<day>/meteors/ (image, marked copy and a per-meteor json sidecar, with the thumbnails in the sibling images/<day>/meteorsthumbnails/) so the Allsky WebUI 'Meteors' page can browse it day by day. The website folder above is still written either way — the remote upload and the per-night charts read that one.",
-            "type": {"fieldtype": "checkbox"}
+            "help": "Folder for meteors.json, meteors_vetoed.json and the rejected-candidate crops, and for the copy of the meteor images when 'Upload Meteors' is on. Empty = the local Allsky Website's meteors folder, which is where the Night Recap and Sky Traffic modules look for the two json files. The meteor images themselves are always saved in images/<day>/meteors/."
         },
         "save_marked": {
             "tab": "Saving",
@@ -436,7 +428,8 @@ metaData = {
                 "changes": [
                     "Marker Type option for the marked copy: brackets (as before, the default), circle, open circle, open box or arrow",
                     "Marker Color and Marker Width options for the marked copy. The width now follows the image size by default, so the marker still shows on a thumbnail of a large image",
-                    "Preview of the marker in the module's settings, on an image you choose from your captured images"
+                    "Preview of the marker in the module's settings, on an image you choose from your captured images",
+                    "Meteor images, marked and unmarked, are always saved in images/<day>/meteors/, like Allsky's other images. They are copied to the local Allsky Website only when 'Upload Meteors' is on, so they no longer take the space twice when the Website is not used. The 'Browse in the Allsky WebUI' setting is gone; 'Upload to Remote Website' is now 'Upload Meteors' and covers the local and the remote Allsky Website"
                 ]
             }
         ]
@@ -1283,37 +1276,38 @@ WEBUI_THUMB_DIR = "meteorsthumbnails"
 MARKED_DIR = "marked"      # marked copies in the website folder, kept apart from the gallery images
 
 
-def _webUIDayDir(day):
-    """images/<day>/meteors — the folder the Allsky WebUI 'Meteors' page browses."""
-    if not day:
-        return None
-    images = s.getEnvironmentVariable("ALLSKY_IMAGES", fatal=True)
-    return os.path.join(images, day, "meteors")
+def _dayDirs(day):
+    """(images/<day>/meteors, images/<day>/meteorsthumbnails): where a day's meteors and
+    their thumbnails are saved, and where the Allsky WebUI's Meteors page reads them."""
+    base = os.path.join(s.getEnvironmentVariable("ALLSKY_IMAGES", fatal=True), day)
+    return os.path.join(base, "meteors"), os.path.join(base, WEBUI_THUMB_DIR)
 
 
-def _copyToWebUI(day, stamp, fname, outdir, thumbdir, entries, save_marked):
-    """Mirror one saved meteor into images/<day>/ for the WebUI browser: the images and
-    json into meteors/, the thumbnails into the sibling meteorsthumbnails/.
-    Copies the already-encoded files rather than re-encoding them. Never raises."""
+def _websiteFiles(day, stamp, outdir):
+    """One saved meteor's files as (file in images/<day>/, its folder in the website
+    folder). The website folder has its own layout: thumbnails in thumbnails/, and the
+    marked copy in marked/, because the Website's Meteors page lists every image in the
+    folder, so beside the gallery image each meteor showed up twice."""
+    daydir, daythumbs = _dayDirs(day)
+    fname, marked = f"meteors-{stamp}.jpg", f"meteors-{stamp}-marked.jpg"
+    markeddir = os.path.join(outdir, MARKED_DIR)
+    return ((os.path.join(daydir, fname), outdir),
+            (os.path.join(daythumbs, fname), os.path.join(outdir, "thumbnails")),
+            (os.path.join(daydir, f"meteors-{stamp}.json"), outdir),
+            (os.path.join(daydir, marked), markeddir),
+            (os.path.join(daythumbs, marked), os.path.join(markeddir, "thumbnails")))
+
+
+def _copyToWebsite(day, stamp, outdir):
+    """Copy one saved meteor from images/<day>/ into the website folder. Copies the
+    already-encoded files rather than re-encoding them. Never raises."""
     try:
-        daydir = _webUIDayDir(day)
-        if not daydir:
-            return
-        os.makedirs(daydir, exist_ok=True)
-        daythumbs = os.path.join(os.path.dirname(daydir), WEBUI_THUMB_DIR)
-        os.makedirs(daythumbs, exist_ok=True)
-        sources = [(fname, outdir, thumbdir)]
-        if save_marked:
-            markeddir = os.path.join(outdir, MARKED_DIR)
-            sources.append((f"meteors-{stamp}-marked.jpg", markeddir, os.path.join(markeddir, "thumbnails")))
-        for name, imgdir, thdir in sources:
-            for src, dst in ((os.path.join(imgdir, name), os.path.join(daydir, name)),
-                             (os.path.join(thdir, name), os.path.join(daythumbs, name))):
-                if os.path.isfile(src):
-                    shutil.copy2(src, dst)
-        _writeJson(os.path.join(daydir, f"meteors-{stamp}.json"), entries)
+        for src, dstdir in _websiteFiles(day, stamp, outdir):
+            if os.path.isfile(src):
+                os.makedirs(dstdir, exist_ok=True)
+                shutil.copy2(src, dstdir)
     except Exception as ex:
-        s.log(1, f"WARNING: meteordetect could not populate the WebUI folder for {day}: {ex}")
+        s.log(1, f"WARNING: meteordetect could not copy meteors-{stamp} to {outdir}: {ex}")
 
 
 def _countTonight(count):
@@ -1331,8 +1325,7 @@ def _countTonight(count):
         return int(count)
 
 
-def _publishVariables(count, moving=0, vetoed=0, saved_stamp=None, saved_day=None,
-                      save_webui=True, outdir=None, peak=0):
+def _publishVariables(count, moving=0, vetoed=0, saved_stamp=None, saved_day=None, peak=0):
     """Publish this frame's result as Allsky variables, under the same names Allsky's
     built-in meteor module uses (AS_METEORCOUNT, AS_METEORIMAGE, AS_METEORIMAGEPATH,
     AS_METEORIMAGEURL), so an overlay, MQTT feed or anything else built on those keeps
@@ -1346,12 +1339,8 @@ def _publishVariables(count, moving=0, vetoed=0, saved_stamp=None, saved_day=Non
     image = path = url = ""
     if saved_stamp:
         image = f"meteors-{saved_stamp}.jpg"
-        daydir = _webUIDayDir(saved_day) if save_webui else None
-        if daydir:
-            path = os.path.join(daydir, image)
-            url = f"/images/{saved_day}/{WEBUI_THUMB_DIR}/{image}"
-        elif outdir:
-            path = os.path.join(outdir, image)
+        path = os.path.join(_dayDirs(saved_day)[0], image)
+        url = f"/images/{saved_day}/{WEBUI_THUMB_DIR}/{image}"
     values = {"AS_METEORCOUNT": int(count), "AS_METEORNIGHT": _countTonight(count),
               "AS_METEORPEAK": int(peak or 0), "AS_METEORIMAGE": image,
               "AS_METEORIMAGEPATH": path, "AS_METEORIMAGEURL": url,
@@ -1368,38 +1357,36 @@ def _publishVariables(count, moving=0, vetoed=0, saved_stamp=None, saved_day=Non
         s.log(1, f"WARNING: meteordetect could not publish its variables: {ex}")
 
 
-def _saveMeteor(img_path, stamp, streaks, outdir, thumbdir, save_marked,
-                day=None, save_webui=True, marker="brackets", marker_colour=MARKER_COLOUR,
-                marker_width=0):
+def _saveMeteor(img_path, stamp, streaks, outdir, save_marked, day, to_website=False,
+                marker="brackets", marker_colour=MARKER_COLOUR, marker_width=0):
     """Save the pristine true-colour meteor image + thumbnail + json. Returns 1/0.
 
-    Two destinations, because two consumers read different layouts:
-      * outdir / thumbdir        - the website folder; the remote upload and the
-                                   per-night charts read the rolling meteors.json there
-      * images/<day>/meteors/    - what the Allsky WebUI 'Meteors' page browses (thumbnails
-                                   in the sibling meteorsthumbnails/); it wants
-                                   one json sidecar per image, not a rolling log
+      * images/<day>/meteors/    - always: the images, with the thumbnails in the sibling
+                                   meteorsthumbnails/ and one json sidecar per image.
+                                   The Allsky WebUI's 'Meteors' page browses it
+      * outdir                   - always the rolling meteors.json, which the per-night
+                                   charts and the Night Recap and Sky Traffic modules
+                                   read; with to_website also a copy of the images
     """
     img = cv2.imread(img_path)
     if img is None:
         return 0
-    os.makedirs(thumbdir, exist_ok=True)
+    daydir, daythumbs = _dayDirs(day)
+    os.makedirs(daydir, exist_ok=True)
+    os.makedirs(daythumbs, exist_ok=True)
+    os.makedirs(outdir, exist_ok=True)
     fname = f"meteors-{stamp}.jpg"
-    cv2.imwrite(os.path.join(outdir, fname), img)                       # GALLERY: untouched colours
-    cv2.imwrite(os.path.join(thumbdir, fname),
+    cv2.imwrite(os.path.join(daydir, fname), img)                       # GALLERY: untouched colours
+    cv2.imwrite(os.path.join(daythumbs, fname),
                 cv2.resize(img, (0, 0), fx=0.25, fy=0.25))
     if save_marked:
         marked = img.copy()
         for m in streaks:
             _drawMarker(marked, m, marker, marker_colour, marker_width)   # AROUND, never over
         marked_name = f"meteors-{stamp}-marked.jpg"
-        # In a subfolder: the Website's Meteors page lists every image in the folder,
-        # so beside the gallery image each meteor showed up twice.
-        markeddir = os.path.join(outdir, MARKED_DIR)
-        os.makedirs(os.path.join(markeddir, "thumbnails"), exist_ok=True)
-        cv2.imwrite(os.path.join(markeddir, marked_name), marked)
+        cv2.imwrite(os.path.join(daydir, marked_name), marked)
         # the WebUI links the marked THUMBNAIL without checking it exists, so write it too
-        cv2.imwrite(os.path.join(markeddir, "thumbnails", marked_name),
+        cv2.imwrite(os.path.join(daythumbs, marked_name),
                     cv2.resize(marked, (0, 0), fx=0.25, fy=0.25))
 
     showers = _activeShowers(stamp)
@@ -1421,7 +1408,7 @@ def _saveMeteor(img_path, stamp, streaks, outdir, thumbdir, save_marked,
             entries[-1]["circle"] = True
 
     # per-image sidecar: just this image's streaks, which is what the WebUI browser reads
-    _writeJson(os.path.join(outdir, f"meteors-{stamp}.json"), entries)
+    _writeJson(os.path.join(daydir, f"meteors-{stamp}.json"), entries)
 
     logpath = os.path.join(outdir, "meteors.json")
     try:
@@ -1431,12 +1418,12 @@ def _saveMeteor(img_path, stamp, streaks, outdir, thumbdir, save_marked,
     log.extend(entries)
     _writeJson(logpath, log[-2000:])
 
-    if save_webui:
-        _copyToWebUI(day, stamp, fname, outdir, thumbdir, entries, save_marked)
+    if to_website:
+        _copyToWebsite(day, stamp, outdir)
     return 1
 
 
-def _uploadRemote(outdir, thumbdir, fname):
+def _uploadRemote(day, outdir, fname):
     """Upload a saved meteor image + thumbnail to the remote website via Allsky's upload.sh.
     Mirrors how keograms are uploaded. Never raises."""
     try:
@@ -1448,9 +1435,10 @@ def _uploadRemote(outdir, thumbdir, fname):
             return
         base = (s.getSetting("remotewebsiteimagedir") or "").rstrip("/")
         remote_dir = f"{base}/meteors" if base else "meteors"
+        daydir, daythumbs = _dayDirs(day)
         for local, rdir, remote_name, tag in (
-            (os.path.join(outdir, fname), remote_dir, fname, "Meteor"),
-            (os.path.join(thumbdir, fname), remote_dir + "/thumbnails", fname, "MeteorThumb"),
+            (os.path.join(daydir, fname), remote_dir, fname, "Meteor"),
+            (os.path.join(daythumbs, fname), remote_dir + "/thumbnails", fname, "MeteorThumb"),
             # the index that drives the chart + gallery — without it the remote
             # page has the images but no data, so both stay empty. It MUST keep its
             # own name on the remote: passing the image's fname here (the old bug)
@@ -1514,9 +1502,8 @@ def meteordetect(params, event):
     circle_filter = _truthy(params.get("circle_filter", False))     # off = shadow (log, no veto)
     cur_t0, cur_exp = _imageTime(), _exposure()
     star_maglim = s.asfloat(params.get("star_maglim", 5.0))
-    upload_remote = _truthy(params.get("upload_remote", True))
+    upload = _truthy(params.get("upload_remote", True))     # 'Upload Meteors'; the name is from when it was remote only
     save_vetoed = _truthy(params.get("save_vetoed", True))
-    save_webui = _truthy(params.get("save_webui", True))
     # save_debug is the old name for the same thing; honour it so an existing config
     # that switched it on keeps getting marked copies.
     save_marked = _truthy(params.get("save_marked", True)) or _truthy(params.get("save_debug", False))
@@ -1528,10 +1515,13 @@ def meteordetect(params, event):
         marker_width = 0
     debug = _truthy(params.get("debug", False))
 
+    # outdir: meteors.json, meteors_vetoed.json and the rejected crops, always. The meteor
+    # images are in images/<day>/; a copy goes to outdir only when it is uploaded there:
+    # to the local Allsky Website if that is in use, or to the folder the user named.
     outdir = params["outputdir"].strip()
+    to_website = upload and (bool(outdir) or _truthy(s.getSetting("uselocalwebsite")))
     if not outdir:
         outdir = os.path.join(s.getEnvironmentVariable("ALLSKY_WEBSITE", fatal=True), "meteors")
-    thumbdir = os.path.join(outdir, "thumbnails")
     vetoeddir = os.path.join(outdir, "vetoed")
 
     if debug:
@@ -1740,18 +1730,17 @@ def meteordetect(params, event):
                 _veto(cand, "edge-shadow", cand["edge_d"])
             keep.append(cand)
         if keep:
-            n = _saveMeteor(entry["img_path"], entry["stamp"], keep,
-                            outdir, thumbdir, save_marked,
-                            entry.get("day") or _currentDay(), save_webui,
-                            marker, marker_colour, marker_width)
+            day = entry.get("day") or _currentDay()
+            n = _saveMeteor(entry["img_path"], entry["stamp"], keep, outdir, save_marked,
+                            day, to_website, marker, marker_colour, marker_width)
             saved += n
             if n:
-                last_saved = (entry["stamp"], entry.get("day") or _currentDay())
+                last_saved = (entry["stamp"], day)
                 peak_max = max([peak_max] + [k.get("peak") or 0 for k in keep])
-            if n and upload_remote:
-                _uploadRemote(outdir, thumbdir, f"meteors-{entry['stamp']}.jpg")
+            if n and upload:
+                _uploadRemote(day, outdir, f"meteors-{entry['stamp']}.jpg")
         _safeRemove(entry["img_path"])
-    if upload_remote and veto_thumbs:
+    if upload and veto_thumbs:
         _uploadVetoed(outdir, vetoeddir, veto_thumbs)
 
     # --- 2) collect NEW candidates from the current frame (deferred to next frame) ---
@@ -1790,7 +1779,7 @@ def meteordetect(params, event):
     state["last_t0"], state["last_exp"] = cur_t0, cur_exp
     _writeState(state)
 
-    _publishVariables(saved, moving, vetoed, last_saved[0], last_saved[1], save_webui, outdir, peak_max)
+    _publishVariables(saved, moving, vetoed, last_saved[0], last_saved[1], peak_max)
     result = (f"{saved} meteor(s) confirmed, {moving} moving rejected, "
               f"{vetoed} artifact(s) vetoed, {len(new_cands)} new candidate(s) pending, "
               f"{len(streaks)} streak(s) total")
