@@ -688,8 +688,7 @@ def _uploadVetoed(outdir, vetoeddir, thumb_fnames):
     try:
         if str(s.getSetting("useremotewebsite")).lower() not in ("true", "1", "yes", "on"):
             return
-        scripts = s.getEnvironmentVariable("ALLSKY_SCRIPTS") or \
-            os.path.join(s.getEnvironmentVariable("ALLSKY_HOME") or os.path.expanduser("~/allsky"), "scripts")
+        scripts = s.getEnvironmentVariable("ALLSKY_SCRIPTS", fatal=True)
         uploader = os.path.join(scripts, "upload.sh")
         if not os.path.isfile(uploader):
             return
@@ -1263,6 +1262,10 @@ def _writeJson(path, data):
         s.log(1, f"WARNING: meteordetect could not write {os.path.basename(path)}: {ex}")
 
 
+# ALLSKY_IMAGES, ALLSKY_SCRIPTS and ALLSKY_WEBSITE are read with fatal=True: Allsky sets
+# them itself, so a missing one is an error. No path is guessed: the images may have been
+# moved, for example to an SSD, and then ~/allsky/images is not where they are.
+
 def _currentDay():
     """Allsky's day-folder name. saveImage.sh exports DATE_NAME immediately before it runs
     flow-runner.py and that name already carries the 12-hour offset, so it stays on the
@@ -1284,8 +1287,7 @@ def _webUIDayDir(day):
     """images/<day>/meteors — the folder the Allsky WebUI 'Meteors' page browses."""
     if not day:
         return None
-    images = s.getEnvironmentVariable("ALLSKY_IMAGES") or \
-        os.path.join(s.getEnvironmentVariable("ALLSKY_HOME") or os.path.expanduser("~/allsky"), "images")
+    images = s.getEnvironmentVariable("ALLSKY_IMAGES", fatal=True)
     return os.path.join(images, day, "meteors")
 
 
@@ -1440,8 +1442,7 @@ def _uploadRemote(outdir, thumbdir, fname):
     try:
         if str(s.getSetting("useremotewebsite")).lower() not in ("true", "1", "yes", "on"):
             return
-        scripts = s.getEnvironmentVariable("ALLSKY_SCRIPTS") or \
-            os.path.join(s.getEnvironmentVariable("ALLSKY_HOME") or os.path.expanduser("~/allsky"), "scripts")
+        scripts = s.getEnvironmentVariable("ALLSKY_SCRIPTS", fatal=True)
         uploader = os.path.join(scripts, "upload.sh")
         if not os.path.isfile(uploader):
             return
@@ -1529,11 +1530,7 @@ def meteordetect(params, event):
 
     outdir = params["outputdir"].strip()
     if not outdir:
-        website = s.getEnvironmentVariable("ALLSKY_WEBSITE")
-        if not website:
-            website = os.path.join(s.getEnvironmentVariable("ALLSKY_HOME") or os.path.expanduser("~/allsky"),
-                                   "html", "allsky")
-        outdir = os.path.join(website, "meteors")
+        outdir = os.path.join(s.getEnvironmentVariable("ALLSKY_WEBSITE", fatal=True), "meteors")
     thumbdir = os.path.join(outdir, "thumbnails")
     vetoeddir = os.path.join(outdir, "vetoed")
 
