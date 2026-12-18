@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_meteordetect",
-  "generated_utc": "2026-12-17T06:04:20Z",
+  "generated_utc": "2026-12-18T18:54:19Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "9a07ce875620d4da0cecda635a4572f1d77e60cd1283ccc76115bf51bda1b3e9",
-      "size": 35293,
+      "sha256": "65cea8940352de0b0df3c6f77dc5e3da54386f0df7e4ab732615564fb8983ed2",
+      "size": 36306,
       "mode": "644"
     },
     "allsky_meteordetect.py": {
-      "sha256": "7297e0e651c97ec455bed81f465a48bf9d59cd15e6e3ada39d93f71b59a9b5b5",
-      "size": 92173,
+      "sha256": "88682529c6d3946ecabc8a430bd11bbf944ce8f2156194769f8a9adcce152747",
+      "size": 96143,
       "mode": "644"
     },
     "allsky_meteordetect/allsky_fisheye.py": {
@@ -20,8 +20,8 @@
       "mode": "644"
     },
     "allsky_meteordetect/marker_preview.html": {
-      "sha256": "4996a39de674ca4fc02ff525e627b72fffc09476c160c8ffb4fab3cd95e4716c",
-      "size": 26158,
+      "sha256": "0b6863a4f115d6f589a7b46a70887668ab32a071ac98a97e36b2d5f302466e44",
+      "size": 26935,
       "mode": "644"
     },
     "allsky_meteordetect/stars.json": {
@@ -45,8 +45,8 @@
       "mode": "755"
     },
     "allsky_meteordetect/tools/replay_night.py": {
-      "sha256": "05f425cf3a051af9a9679e40fdda2482db1c401598d5fb18ed73b67788defe63",
-      "size": 16239,
+      "sha256": "157f9a5a08be8a159ec2863257e9c1ecc2df63091eb40d3279ab8a2586cb9c58",
+      "size": 16412,
       "mode": "755"
     },
     "charts/meteor_brightness_chart.json": {

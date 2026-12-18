@@ -431,7 +431,8 @@ metaData = {
                     "Marker Color and Marker Width options for the marked copy. The width now follows the image size by default, so the marker still shows on a thumbnail of a large image",
                     "Preview of the marker in the module's settings, on an image you choose from your captured images",
                     "Meteor images, marked and unmarked, are always saved in images/<day>/meteors/, like Allsky's other images. They are copied to the local Allsky Website only when 'Upload Meteors' is on, so they no longer take the space twice when the Website is not used. The 'Browse in the Allsky WebUI' setting is gone; 'Upload to Remote Website' is now 'Upload Meteors' and covers the local and the remote Allsky Website",
-                    "With no copy going to the local Allsky Website, the meteor images earlier versions saved there are moved to images/<day>/ on the first run, so Allsky's cleanup of old days removes them in time. meteors.json, meteors_vetoed.json and the rejected crops stay"
+                    "With no copy going to the local Allsky Website, the meteor images earlier versions saved there are moved to images/<day>/ on the first run, so Allsky's cleanup of old days removes them in time. meteors.json, meteors_vetoed.json and the rejected crops stay",
+                    "The module stops with an error when ALLSKY_IMAGES, ALLSKY_SCRIPTS or ALLSKY_WEBSITE is missing, and no longer assumes a folder under ~/allsky"
                 ]
             }
         ]
