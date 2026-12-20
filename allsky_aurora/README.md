@@ -1,4 +1,4 @@
-# allsky_aurora
+# Detect Aurora
 
 An **aurora candidate detector** for [Allsky](https://github.com/AllskyTeam/allsky).
 
@@ -34,7 +34,7 @@ module runs before it.
 ## Installation
 
 Install it from the WebUI's **Module Package Manager** and add
-**"Aurora Detector"** to the **night** flow, before the overlay module (so the
+**"Aurora Detector"** to the **Nighttime capture** flow, before the overlay module (so the
 overlay's text and compass aren't in the image). If you use Cloud Forecast or
 Sky Quality Meter, put them before this module.
 
@@ -79,7 +79,7 @@ can show both, to see whether the camera saw something when Kp was high.
 
 Thumbnails of flagged frames are saved in `images/<day>/aurora/`. With
 **Publish to Website** on, a rolling `aurora.json` and the thumbnails are also
-written to the website (and uploaded to a remote one), for your own pages.
+written to the Website and uploaded to a remote one, for your own pages.
 
 ## Credits
 
