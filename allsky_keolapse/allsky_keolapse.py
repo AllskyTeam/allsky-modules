@@ -1,7 +1,4 @@
 '''
-allsky_keolapse.py
-
-Part of allsky postprocess.py modules.
 https://github.com/AllskyTeam/allsky
 
 Creates a timelapse video with the night's keogram wrapped as a ring
@@ -11,6 +8,7 @@ current position in the night.
 Inspired by Indi Allsky's keogram timelapse feature.
 https://github.com/aaronwmorris/indi-allsky
 '''
+
 import os
 import glob
 import shutil
@@ -278,10 +276,10 @@ class KEOLAPSEGENERATOR:
 class ALLSKYKEOLAPSE(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Keolapse Generator",
+		"name": "Generate Keolapse (old)",
 		"description": "Creates a timelapse video with the keogram wrapped as a ring around the sky image",
 		"module": "allsky_keolapse",
-		"version": "v0.9.3",
+		"version": "v0.9.4",
 		"pythonversion": "3.10.0",
 		"centersettings": "false",
 		"testable": "true",
@@ -727,6 +725,13 @@ class ALLSKYKEOLAPSE(ALLSKYMODULEBASE):
 		},
 		"businfo": [],
 		"changelog": {
+            "v0.9.4": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			],
 			"v0.9.3": [
 				{
 					"author": "Andy Felong",
