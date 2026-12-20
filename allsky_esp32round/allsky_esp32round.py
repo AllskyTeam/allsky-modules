@@ -1,10 +1,9 @@
-""" allsky_script.py
-
-Part of allsky postprocess.py modules.
+"""
 https://github.com/thomasjacquin/allsky
 
-This module will create a resized image that can be used on a round display
+This module creates a resized image that can be used on a round display
 """
+
 import allsky_shared as allsky_shared
 from allsky_base import ALLSKYMODULEBASE
 import os
@@ -14,10 +13,10 @@ import pathlib
 class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
     
     meta_data = {
-        "name": "AllSKY Round Display",
-        "description": "Exports an image for use on a round oled display",
+        "name": "Create Round Image",
+        "description": "Creates an image for use on a round OLED display.",
 		"docs": "docs/allsky_modules/extra/esp32round.html",           
-        "version": "v1.0.0",    
+        "version": "v1.0.1",    
         "events": [
             "day",
             "night"
@@ -122,7 +121,14 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Initial Release"
 				}
-			]  
+			],
+            "v1.0.1": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}                  
     }
 
