@@ -283,7 +283,7 @@ class ALLSKYKEOLAPSE(ALLSKYMODULEBASE):
 		"pythonversion": "3.10.0",
 		"centersettings": "false",
 		"testable": "true",
-		"group": "Video",
+		"group": "Allsky Core",
 		"events": [
 			"nightday",
 			"periodic"
