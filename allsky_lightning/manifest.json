@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "module": "allsky_lightning",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-20T07:44:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_lightning.py": {
-      "sha256": "e1530d70667d6625afe86ad947cf1f83abad522e20a7a80d06d854fc453ba784",
-      "size": 8524,
-      "mode": "755"
+      "sha256": "8f22737f0dc42d05383b976b43b46dfdf82127172318396fc00f90e51dce37bc",
+      "size": 8724,
+      "mode": "644"
     },
     "requirements.txt": {
       "sha256": "21af6bc7cbed95aebfc1a385f68cf03811340220c72ab10d3656c783b3bce366",
