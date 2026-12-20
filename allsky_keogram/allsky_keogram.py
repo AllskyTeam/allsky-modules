@@ -15,7 +15,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		"pythonversion": "3.10.0",
 		"centersettings": "false",
 		"testable": "true",
-		"module": "allsky_keogram",    
+		"module": "allsky_keogram",
 		"group": "Allsky Core",
 		"events": [
 			"periodic",
@@ -46,7 +46,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"tab": "Main Settings",
 				"type": {
 					"fieldtype": "checkbox"
-				}                
+				}
 			},
 			"rotation" : {
 				"required": "false",
@@ -67,7 +67,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"tab": "Main Settings",
 				"type": {
 					"fieldtype": "checkbox"
-				}               
+				}
 			},
 			"resize": {
 				"required": "false",
@@ -84,7 +84,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "select",
 					"values": "Date and Time,Time Only,No Labels"
-				}              
+				}
 			},
 			"font_name": {
 				"required": "true",
@@ -94,7 +94,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "select",
 					"values": "Simplex,Plain,Duplex,Complex,Complex Small,Triplex,Script Simplex,Script Complex"
-				}              
+				}
 			},
 			"font_size": {
 				"required": "false",
@@ -106,7 +106,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 					"min": 1,
 					"max": 10,
 					"step": 0.1
-				}           
+				}
 			},
 			"font_thickness": {
 				"required": "false",
@@ -118,7 +118,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 					"min": 1,
 					"max": 10,
 					"step": 1
-				}           
+				}
 			},
 			"font_color": {
 				"required": "false",
@@ -159,7 +159,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"tab": "Testing and Debug",
 				"type": {
 					"fieldtype": "checkbox"
-				}               
+				}
 			},
 
 			"html": {
@@ -219,7 +219,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
                     "changes": "Renamed module for consistency with other modules"
 				}
 			]
-		}                 
+		}
 	}
 
 	def __execute_script(self, script_path: Path, *args: str) -> tuple[int, str, str]:
@@ -249,7 +249,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		except Exception as e:
 			return 1, "", str(e)
 
-	# Main Module Function - take the parameters and pass to the keogram script then to upload script. 
+	# Main Module Function - take the parameters and pass to the keogram script then to upload script.
 	def run(self):
 		upload = self.get_param('upload', False, bool)
 		expand = self.get_param('expand', False, bool)
@@ -275,7 +275,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		#return
 	
 		# Create keogram by deriving and passing parameters
-	 
+	
 		# define date as today minus 1.
 		#TODO: maybe a better varaible name than kdate?
 		kdate = (datetime.datetime.now() - datetime.timedelta(days=1)).strftime("%Y%m%d")
@@ -295,7 +295,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		output_dir = os.path.join(input_dir, "keogram")
 		os.makedirs(output_dir, exist_ok=True)  # safe to ensure it exists (but I think the keogram script creates it)
 
-		#TODO: get extension from allsky settings directly? 
+		#TODO: get extension from allsky settings directly?
 		full_file_name = allsky_shared.getSetting('filename')
 		_, file_ext = os.path.splitext(full_file_name)
 		ext = file_ext.lstrip('.')
@@ -422,7 +422,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		self.log(1, f"INFO:  {result}")
 
 		return result
-  
+
 
 def keogram(params, event):
 	allsky_keogram = ALLSKYKEOGRAM(params, event)
