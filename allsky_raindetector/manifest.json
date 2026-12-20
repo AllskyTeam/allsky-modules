@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_raindetector",
-  "generated_utc": "2026-12-20T07:44:48Z",
+  "generated_utc": "2026-12-20T08:19:49Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_raindetector.py": {
-      "sha256": "59be37e235806e6c8412520bc5076777cc6b727d2d33fa7521372da602503b60",
-      "size": 11746,
+      "sha256": "f1133b030ca426a8752641aa7afbcf0c15ea5e9dae0bd8e52a959e5bdb2808b8",
+      "size": 11774,
       "mode": "644"
     },
     "requirements.txt": {
