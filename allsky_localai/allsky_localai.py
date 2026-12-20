@@ -10,10 +10,10 @@ import time
 class ALLSKYLOCALAI(ALLSKYMODULEBASE):
         
     metaData = {
-        "name": "Local AI-Based Cloud Detection",
+        "name": "Local Cloud Detection",
         "description": "Detect clouds using local AI modules",
         "module": "allsky_localai",
-        "version": "v1.0.0",
+        "version": "v1.0.1",
         "events": [
             "periodic"
         ],
@@ -56,7 +56,14 @@ class ALLSKYLOCALAI(ALLSKYMODULEBASE):
                     "authorurl": "https://github.com/allskyteam",
                     "changes": "Initial Release"
                 }
-            ]                                       
+            ],
+            "v1.0.1": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
         }
     }
 
