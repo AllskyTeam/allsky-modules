@@ -23,6 +23,7 @@ class IMAGETUNING(ALLSKYMODULEBASE):
         "name": "Image Tuning",
         "description": "Advanced control: Saturation, Contrast, Gamma, Sharpening, and Denoise",
         "module": "allsky_imagetuning",
+		"group": "Image Adjustments",
         "version": "v2.1.1",
         "events": [
             "night",
