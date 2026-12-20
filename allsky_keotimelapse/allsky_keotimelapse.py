@@ -33,10 +33,10 @@ timelapse_debug_test = False
 class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Allsky Keolapse/Timelapse",
-		"description": "Creates Timelapse video with additional keolapse overlays.  Also caters for 'generate for day' functions.",
+		"name": "Create Keolapse",
+		"description": "Creates Timelapse video with additional keolapse overlays.",
 		"module": "allsky_keolapse", 
-		"version": "v1.2.4",   
+		"version": "v1.2.5",   
 		"centersettings": "false",
 		"testable": "true",
 		"group": "Allsky Core",
@@ -234,7 +234,6 @@ class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 					"fieldtype": "html"
 				}
 			},
-			
 	
 			"timelapse_use_AS_settings": {
 				"required": "false",
@@ -934,6 +933,13 @@ class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 					"author": "Benjamin Hartwich (Agent assisted)",
 					"authorurl": "https://github.com/benhartwich",
 					"changes": "With Video Parameters set to 'Allsky Settings Page', the Extra Parameters from Allsky's Timelapse settings are used too (#430)."
+				}
+			],
+            "v1.2.5": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
 				}
 			]
 		}
