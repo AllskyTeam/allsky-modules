@@ -27,11 +27,11 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 	'''
 
 	meta_data = {
-		"name": "Air Quality Monitor",
-		"description": "Monitor air quality using a pms5003, pms7003 or pmsa003",
+		"name": "Monitor Air Quality",
+		"description": "Monitor air quality using a pms5003, pms7003, or pmsa003 sensor.",
 		"docs": "docs/allsky_modules/extra/air_quality.html",   
 		"module": "allsky_pmsx003",
-		"version": "v1.0.2",
+		"version": "v1.0.3",
 		"events": [
 			"periodic",
 			"day",
@@ -220,7 +220,14 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Initial Release"
 				}
-			]                                                         
+			],
+            "v1.0.3": [
+                {
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}
 	}
 
