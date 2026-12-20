@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "module": "allsky_mlx90640",
-  "generated_utc": "2026-12-20T07:44:47Z",
+  "generated_utc": "2026-12-20T09:06:49Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_mlx90640.py": {
       "sha256": "da5106bcb8af1a6298f4f2c0572f9014d4e58e7ccd5ce4b72279f92b2ba859dc",
       "size": 6478,
-      "mode": "644"
+      "mode": "755"
     },
     "charts/ir_temp_chart.json": {
       "sha256": "c2e9c72a23930bec7a8458160b97d10ffd1bdac9565ff9688b929f7ca7c95df9",
