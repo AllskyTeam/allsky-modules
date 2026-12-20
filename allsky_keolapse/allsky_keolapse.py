@@ -289,6 +289,13 @@ class ALLSKYKEOLAPSE(ALLSKYMODULEBASE):
 			"periodic"
 		],
 		"experimental": "true",
+		"deprecation": {
+			"fromversion": "v2026.10.01_02",
+			"removein": "v2027.02.01",
+			"notes": "This module is being replaced by the 'Generate Keolapse' module, which has more features.",
+			"replacedby": "allsky_keotimelapse",
+			"deprecated": "false"
+		}, 
 		"enabled": "false",
 		"extradatafilename": "allsky_keolapse.json",
 		"extradata": {
@@ -729,7 +736,10 @@ class ALLSKYKEOLAPSE(ALLSKYMODULEBASE):
                 {
                     "author": "Eric Claeys",
 					"authorurl": "https://github.com/allskyteam",
-                    "changes": "Renamed module for consistency with other modules"
+                    "changes": [
+						"Renamed module for consistency with other modules",
+						"Added deprecation message."
+					]
 				}
 			],
 			"v0.9.3": [
