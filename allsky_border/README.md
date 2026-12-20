@@ -1,30 +1,24 @@
-# Module: Add Border to Image
+# Add Image Border
 
-|             |                      |
-|-------------|----------------------|
-| **Status**  | Stable         |
-| **Level**   | Beginner             |
-| **Runs In** | Day time, Night time |
+|             |      |
+|-------------|-----------|
+| **Status**  | Stable |
+| **Level**   | Beginner |
+| **Runs In** | Daytime, Nighttime |
 
-This module allows you to add additional borders to the captured image. This is useful if you
+This module allows you to add a border to the captured image. This is useful if you
 do not have enough space on the image to place all of the overlay fields without overwriting
 the useful part of the image.
 
+The size of the image is increased by the size of the border.
 
-The module contains the following options
 
-| Setting     | Description                                                                   |
-|-------------|-------------------------------------------------------------------------------|
-| top         | The number of pixels to add at the top of the image                           |
-| bottom      | The number of pixels to add at the bottom of the image                        |
-| left        | The number of pixels to add at the left of the image                          |
-| right       | The number of pixels to add at the right of the image                         |
-| colour      | The RGB colour for the border, default to black                               |
+The module contains the following options:
 
-## Accessible Variables
-
-None
-
-### Release info
-### V.1.0.0
-* Initial release
+| Setting     | Description |
+|-------------|-----------------------------------------------------|
+| top         | The number of pixels to add at the top of the image. |
+| bottom      | The number of pixels to add at the bottom of the image. |
+| left        | The number of pixels to add at the left of the image. |
+| right       | The number of pixels to add at the right of the image. |
+| colour      | The RGB colour for the border, defaults to black. |
