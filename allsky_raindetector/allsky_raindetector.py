@@ -9,25 +9,38 @@ from PIL import Image
 import requests  # for first-time download and update
 
 metaData = {
-    "name": "YOLO Rain Detector",
+    "name": "Detect Rain - YOLO",
     "description": "Detect raindrops using NCNN-converted YOLO model and updates overlay.",
     "module": "raindetector",
-    "version": "v1.0.1",
+    "version": "v1.0.2",
     "events": ["day", "night"],
     "enabled": "false",
     "changelog": {
+		"v1.0.2": [
+			{
+				"author": "Eric Claeys",
+				"authorurl": "https://github.com/allskyteam",
+				"changes": "Renamed module for consistency with other modules"
+			}
+        ],
         "v1.0.1": [
             {
                 "author": "Eric Claeys",
                 "authorurl": "https://github.com/AllskyTeam/allsky",
-                "changes": "Change to work with v2025.xx.xx"
+                "changes": "Change to work with v2026.10.01"
             }
         ],
         "v1.0.0": [
             {
                 "author": "Muchen Han",
                 "authorurl": "https://github.com/MCH0202",
-                "changes": "Switch to NCNN inference with identical state logic (cooldown/window/overlay)."
+                "changes": [
+					"Initial release",
+					"Switch to NCNN inference with identical state logic (cooldown/window/overlay).",
+					"Preloaded NCNN model for faster inference",
+					"Added sliding window + cooldown logic",
+					"Overlay integration with `AS_YOLORAINDETECTED` and `AS_YOLOFIRSTDROP`"
+				]
             }
         ]
     }
