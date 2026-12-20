@@ -1,14 +1,9 @@
 '''
-allsky_border.py
-
-Part of allsky flow-runner.py modules.
 https://github.com/AllskyTeam/allsky
 
 This module enlarges an image with a coloured border,
-primarily to allow the overlay data to be displayed.
+often to allow the overlay data to be displayed in the border.
 
-Expected parameters:
-None
 '''
 import allsky_shared as allsky_shared
 from allsky_base import ALLSKYMODULEBASE
@@ -18,11 +13,11 @@ import cv2
 class ALLSKYBORDER(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Add Border to Image",
-		"description": "Add a border to an image to increase its size.",
-		"docs": "docs/allsky_modules/extra/border.html",    
+		"name": "Add Image Border",
+		"description": "Add a border to an image.",
+		"docs": "docs/allsky_modules/extra/border.html",
 		"module": "allsky_border",
-		"version": "v1.0.1",
+		"version": "v1.0.2",
 		"group": "Image Adjustments",
 		"events": [
 			"day",
@@ -45,8 +40,8 @@ class ALLSKYBORDER(ALLSKYMODULEBASE):
 					"min": 10,
 					"max": 1000,
 					"step": 1
-				}          
-			},       
+				}
+			},
 			"right" : {
 				"required": "false",
 				"description": "Right Size",
@@ -56,8 +51,8 @@ class ALLSKYBORDER(ALLSKYMODULEBASE):
 					"min": 10,
 					"max": 1000,
 					"step": 1
-				}          
-			},       
+				}
+			},
 			"top" : {
 				"required": "false",
 				"description": "Top Size",
@@ -67,7 +62,7 @@ class ALLSKYBORDER(ALLSKYMODULEBASE):
 					"min": 10,
 					"max": 1000,
 					"step": 1
-				}          
+				}
 			},
 			"bottom" : {
 				"required": "false",
@@ -78,15 +73,15 @@ class ALLSKYBORDER(ALLSKYMODULEBASE):
 					"min": 10,
 					"max": 1000,
 					"step": 1
-				}          
+				}
 			},
 			"colour": {
 				"required": "false",
-				"description": "Border Colour",            
+				"description": "Border Colour",
 				"help": "The Red,Green,Blue colour of the border, default to black. This should be comma-separated values i.e. 255,0,0 for Red",
 				"type": {
 					"fieldtype": "colour"
-				}      
+				}
 			}
 		},
 		"changelog": {
@@ -106,19 +101,27 @@ class ALLSKYBORDER(ALLSKYMODULEBASE):
 						"Updated for new module format"
 					]
 				}
-			]                                    
-		}           
+			],
+            "v1.0.2": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
+
+		}
 	}
 
 	def run(self):
 		result = 'Border Added'
 
 		try:
-			left = self.get_param('left', 0, int)       
-			right = self.get_param('right', 0, int)       
-			top = self.get_param('top', 0, int)       
-			bottom = self.get_param('bottom', 0, int)       
-			colours = self.get_param('colour', '0,0,0', str, True)       
+			left = self.get_param('left', 0, int)
+			right = self.get_param('right', 0, int)
+			top = self.get_param('top', 0, int)
+			bottom = self.get_param('bottom', 0, int)
+			colours = self.get_param('colour', '0,0,0', str, True)
 
 			# Set the colours for the border. The colour MUST be specified as R,G,B. If there are ANY errors detected
 			# in the colour options then black will be used.
@@ -141,4 +144,4 @@ def border(params, event):
 	allsky_border = ALLSKYBORDER(params, event)
 	result = allsky_border.run()
 
-	return result  
+	return result
