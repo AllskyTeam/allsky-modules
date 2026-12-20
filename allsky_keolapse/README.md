@@ -1,5 +1,8 @@
 # Generate Keolapse (old)
 
+!!! Note
+    This module is being replaced by the `Generate Keolapse` module, which has more features.
+
 Creates a timelapse video with the night's keogram wrapped as a ring around the
 circular sky image, with a progress sweep showing the current position in the
 night. Inspired by [indi-allsky](https://github.com/aaronwmorris/indi-allsky)'s
