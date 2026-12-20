@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "module": "allsky_power",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-20T07:44:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_power.py": {
-      "sha256": "985620a877e46058aa7b96d1481448383db14ae5a31a25e72e907f0c89498d02",
-      "size": 15617,
-      "mode": "755"
+      "sha256": "e0e2cb563872c950309e9e4649543649606cec55d9a4a7145fc1c8e86318dc90",
+      "size": 15809,
+      "mode": "644"
     },
     "blocks/channel1.json": {
       "sha256": "90c0aac60f741b497477248c64417e67cb079c2ea73ffdcd3a36e399fd5ed9b6",
@@ -27,7 +27,7 @@
     "db/db_data.json": {
       "sha256": "a50a17856ab80f37f74ee08907e969237501b8e8df8ba752dba44b42d07413ca",
       "size": 144,
-      "mode": "644"
+      "mode": "664"
     },
     "requirements.txt": {
       "sha256": "aa3f786d628df043d7bd77f187b14784385465912e25b81896686bf9c075a0b8",
