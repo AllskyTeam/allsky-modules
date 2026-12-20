@@ -16,6 +16,8 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
         "name": "Create Round Image",
         "description": "Creates an image for use on a round OLED display.",
 		"docs": "docs/allsky_modules/extra/esp32round.html",
+		"module": "esp32round",
+		"group": "Image Adjustments",
         "version": "v1.0.1",
         "events": [
             "day",
