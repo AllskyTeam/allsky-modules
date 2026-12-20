@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_discordsend",
-  "generated_utc": "2026-12-20T07:44:47Z",
+  "generated_utc": "2026-12-20T09:06:49Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -12,7 +12,7 @@
     "allsky_discordsend.py": {
       "sha256": "8ab67ba4295b28c8371227bbdd6f1e54f2a5f448ab938ef2299dae072a61476d",
       "size": 10488,
-      "mode": "644"
+      "mode": "755"
     },
     "requirements.txt": {
       "sha256": "37c917c66955daacbb3d4469a11e7b0ed54ee237cd28be3dedfd788aef09d4f5",
