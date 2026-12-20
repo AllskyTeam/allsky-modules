@@ -1,12 +1,7 @@
 '''
-allsky_rain.py
-
-Part of allsky postprocess.py modules.
 https://github.com/AllskyTeam/allsky
 
 This module interfaces to a digital rain detector.
-
-Expected parameters: None
 '''
 
 import allsky_shared as allsky_shared
@@ -16,13 +11,13 @@ import sys
 class ALLSKYRAIN(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Rain Detection",
-		"description": "Detect rain via an external digital sensor",
+		"name": "Detect Rain",
+		"description": "Detect rain via an external digital sensor.",
 		"docs": "docs/allsky_modules/extra/rain.html",     
 		"module": "allsky_rain",
 		"centersettings": "false",
 		"testable": "true", 
-		"version": "v1.0.1", 
+		"version": "v1.0.2", 
 		"group": "Data Sensor",     
 		"events": [
 			"day",
@@ -115,7 +110,14 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Refactored for new module and variable system"
 				}
-			]                                    
+			],
+            "v1.0.2": [
+                {
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}         
 	}
 
