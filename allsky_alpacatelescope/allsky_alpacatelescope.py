@@ -3,6 +3,7 @@ alpacatelescope.py - v0.1.8
 A 'Allsky' module to mark the telescope positions via Alpaca API.
 Based on the original telescope marker module!
 """
+
 import numpy as np
 import json, cv2, ast
 from urllib.request import urlopen
@@ -16,7 +17,8 @@ class ALLSKYALPACATELESCOPE(ALLSKYMODULEBASE):
         "name": "Alpaca Telescope",
         "description": "Visualizes telescope position via ASCOM Alpaca Alt/Az data.",
         "module": "alpacatelescope",
-        "version": "v1.0.0",
+        "group": "Image Adjustments",
+        "version": "v1.0.1",
         "events": ["night", "day"],
         "experimental": "false",
 		"extradatafilename": "alpacatelescope.json",        
@@ -65,9 +67,14 @@ class ALLSKYALPACATELESCOPE(ALLSKYMODULEBASE):
                 {
                     "author": "Alex Greenland",
                     "authorurl": "https://github.com/allskyteam",
-                    "changes": [
-                        "Converted to new Allsky module format"
-                    ]
+                    "changes": "Converted to new Allsky module format"
+                }
+            ],
+            "v1.0.1": [
+                {
+                    "author": "Eric Claeys",
+                    "authorurl": "https://github.com/allskyteam",
+                    "changes": "Set the 'group' field"
                 }
             ]
         }        
