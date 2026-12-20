@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_keolapse",
-  "generated_utc": "2026-12-20T07:44:47Z",
+  "generated_utc": "2026-12-20T08:27:05Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_keolapse.py": {
-      "sha256": "353d0431052015104fd7f10789410d8e205a99f7b3476984e68430e8724c9bf1",
-      "size": 59389,
+      "sha256": "1a1d892c055c3604a560c13c1e7cae0400cfe328d860daacb8e278f0b1a9a3b0",
+      "size": 59395,
       "mode": "644"
     },
     "allsky_keolapse/alignment.html": {
