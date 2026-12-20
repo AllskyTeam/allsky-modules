@@ -19,25 +19,25 @@ class ALLSKYMLX90640(ALLSKYMODULEBASE):
 	meta_data = {
 		"name": "Generate Thermal Image",
 		"description": "Generate a thermal image from the MLX90640 IR Sensor.",
-		"docs": "docs/allsky_modules/extra/mlx90640.html",     
+		"docs": "docs/allsky_modules/extra/mlx90640.html",
 		"module": "allsky_mlx90640",
 		"centersettings": "false",
 		"version": "v1.0.3",
 		"extradatafilename": "allsky_mlx906040.json",
-		"group": "Data Sensor",  
+		"group": "Data Sensor",
 		"extradata": {
 			"database": {
 				"enabled": "True",
 				"table": "allsky_ir",
     			"pk": "id",
-    			"pk_type": "int",    
+    			"pk_type": "int",
 				"include_all": "true"
-			},       
+			},
 			"values": {
 				"AS_MLX906040MIN": {
 					"name": "${MLX906040MIN}",
 					"format": "",
-					"sample": "",                
+					"sample": "",
 					"group": "IR Camera",
 					"description": "Min Temperature (in C)",
 					"type": "number"
@@ -45,12 +45,12 @@ class ALLSKYMLX90640(ALLSKYMODULEBASE):
 				"AS_MLX906040MAX": {
 					"name": "${MLX906040MAX}",
 					"format": "",
-					"sample": "",                
+					"sample": "",
 					"group": "IR Camera",
 					"description": "Max Temperature (in C)",
 					"type": "number"
 				}				
-			}                         
+			}
 		},
 		"events": [
 			"periodic",
@@ -72,7 +72,7 @@ class ALLSKYMLX90640(ALLSKYMODULEBASE):
 				"tab": "Sensor",
 				"type": {
 					"fieldtype": "i2c"
-				}         
+				}
 			},
 			"imagefilename": {
 				"required": "false",
@@ -84,7 +84,7 @@ class ALLSKYMLX90640(ALLSKYMODULEBASE):
 				"required": "false",
 				"description": "Resize Image",
 				"help": "Scales the captured image.",
-				"tab": "Sensor",           
+				"tab": "Sensor",
 				"type": {
 					"fieldtype": "spinner",
 					"min": 1,
@@ -105,7 +105,7 @@ class ALLSKYMLX90640(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "graph"
 				}
-			}   
+			}
 		},
 		"enabled": "false",
 		"changelog": {
