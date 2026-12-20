@@ -12,6 +12,7 @@ metaData = {
 	"name": "Detect Rain - YOLO",
 	"description": "Detect raindrops using NCNN-converted YOLO model and updates overlay.",
 	"module": "raindetector",
+	"group": "Image Analysis",
 	"version": "v1.0.2",
 	"events": ["day", "night"],
 	"enabled": "false",
