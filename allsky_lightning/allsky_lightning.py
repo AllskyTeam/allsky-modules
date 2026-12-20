@@ -8,10 +8,10 @@ import json
 class ALLSKYLIGHTNING(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Lightning Detection",
+		"name": "Detect Lightning",
 		"description": "Detects lightning using an as3935 sensor",
 		"docs": "docs/allsky_modules/extra/lightning.html",   
-		"version": "v1.0.0",
+		"version": "v1.0.1",
 		"module": "allsky_lightning", 
 		"centersettings": "false",
 		"testable": "true",
@@ -162,7 +162,14 @@ class ALLSKYLIGHTNING(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Initial Release"
 				}
-			]                              
+			],
+            "v1.0.1": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}         
 	}
     
