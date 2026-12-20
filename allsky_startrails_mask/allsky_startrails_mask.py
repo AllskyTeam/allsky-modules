@@ -35,8 +35,8 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 	meta_data = {
 		"name": "Startrails Cleanup",
 		"description": "Cleanup Startrails images by applying a mask.",
-		"module": "allsky_startrails_mask", 
-		"version": "v1.0.1",   
+		"module": "allsky_startrails_mask",
+		"version": "v1.0.1",
 		"centersettings": "false",
 		"testable": "true",
 		"group": "Image Adjustments",
@@ -63,7 +63,7 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 			"startrails_test" : ""
 		},
 
-		"argumentdetails" : {   
+		"argumentdetails" : {
 			"startrails_mask" : {
 				"required": "false",
 				"description": "Mask final image",
@@ -124,7 +124,7 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 					"values": [
 						"true"
 					]
-				}           
+				}
 			},
 			"date_y": {
 				"required": "false",
@@ -148,7 +148,7 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 					"values": [
 						"true"
 					]
-				}           
+				}
 			},
 
 			"date_font_name": {
@@ -171,7 +171,7 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 					"values": [
 						"true"
 					]
-				} 
+				}
 			},
 			"date_font_color": {
 				"required": "false",
@@ -213,7 +213,7 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 					"values": [
 						"true"
 					]
-				}           
+				}
 			},
 			"date_font_thickness": {
 				"required": "false",
@@ -237,7 +237,7 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 					"values": [
 						"true"
 					]
-				}           
+				}
 			},
 
 			"startrails_upload": {
@@ -354,11 +354,11 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 					]
 				}
 			],
-            "v1.0.1": [
-                {
-                    "author": "Eric Claeys",
+			"v1.0.1": [
+				{
+					"author": "Eric Claeys",
 					"authorurl": "https://github.com/allskyteam",
-                    "changes": "Renamed module for consistency with other modules"
+					"changes": "Renamed module for consistency with other modules"
 				}
 			]
 		}
@@ -641,13 +641,13 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 	
 		stars_result = self._do_startrails()
 						
-		return 
+		return
 
 def startrails_mask(params, event):
 	allsky_startrails_mask = ALLSKYSTARTRAILSMASK(params, event)
 	result = allsky_startrails_mask.run()
 
-	return result 
+	return result
 
 def startrails_mask_cleanup():
 	moduleData = {
