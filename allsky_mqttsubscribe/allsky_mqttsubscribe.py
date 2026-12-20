@@ -1,13 +1,10 @@
 '''
-allsky_boilerplate.py
-
-Part of allsky postprocess.py modules.
-https://github.com/thomasjacquin/allsky
-
-
+https://github.com/AllskyTeam/allsky
 '''
+
 import allsky_shared as allsky_shared
 from allsky_base import ALLSKYMODULEBASE
+
 import json
 import os
 import time
@@ -15,10 +12,10 @@ import paho.mqtt.client as mqtt
 from flatten_json import flatten
 
 metaData = {
-	"name": "Get Messages From MQTT",
-	"description": "Obtain data from given MQTT topic for use in overlays",
+	"name": "Get MQTT Messages",
+	"description": "Obtain data from an MQTT topic for use in overlays.",
 	"module": "allsky_mqttsubscribe",
-	"version": "v1.0.0",
+	"version": "v1.0.1",
 	"centersettings": "false",
 	"testable": "true",
  	"group": "Data Export",
@@ -81,8 +78,6 @@ metaData = {
 	        }
 	    }
 	},
-	"businfo": [
-	],
 	"changelog": {
 	    "v1.0.0" : [
 	        {
@@ -90,7 +85,14 @@ metaData = {
 	            "authorurl": "https://github.com/chvvkumar",
 	            "changes": "Initial Release"
 	        }
-	    ]
+	    ],
+		"v1.0.1": [
+			{
+				"author": "Eric Claeys",
+				"authorurl": "https://github.com/allskyteam",
+				"changes": "Renamed module for consistency with other modules"
+			}
+		]
 	}
 }
 
