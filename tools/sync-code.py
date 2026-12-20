@@ -1,9 +1,10 @@
 import os
 import shutil
 
-# Define the source and destination directories
-source_dir = "/home/pi/allsky/config/myFiles/modules"  
-destination_dir = "/home/pi/repos/allsky-modules"
+# Define the source and destination directories.  Change as needed.
+home = "/home/pi"
+source_dir = home + "/config/myFiles/modules"  
+destination_dir = home + "/repos/allsky-modules"
 
 # Ensure source directory exists
 if not os.path.exists(source_dir):
