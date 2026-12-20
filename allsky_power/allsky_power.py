@@ -13,11 +13,11 @@ class ALLSKYPOWER(ALLSKYMODULEBASE):
 	event = ''
  
 	meta_data = {
-		"name": "Monitor Pi Current and Voltage",
-		"description": "Monitor Pi current and voltage using an ina219/ina260/ina3221",
+		"name": "Monitor Pi Power",
+		"description": "Monitor Pi current and voltage using an ina219/ina260/ina3221 sensor.",
 		"docs": "docs/allsky_modules/extra/power.html",   
 		"module": "allsky_power",
-		"version": "v1.1.0",
+		"version": "v1.1.1",
 		"centersettings": "false",
 		"testable": "true",
 		"events": [
@@ -380,7 +380,14 @@ class ALLSKYPOWER(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/chvvkumar",
 					"changes": "Addition of the ina260 sensor"
 				}    
-			]     
+			],
+            "v1.1.1": [
+                {
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}  
 	}
 
