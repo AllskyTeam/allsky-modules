@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "module": "allsky_discordsend",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-20T07:44:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "6ba6f8bd201a7865e4be4a661f5c2d648cd17613e399a761cd8db9e362a3bc40",
-      "size": 1902,
-      "mode": "755"
+      "sha256": "61a6b396f659b42c970ef90001653ea9a41b02c4e8b3ed9486ea1baf9a3529d5",
+      "size": 1895,
+      "mode": "644"
     },
     "allsky_discordsend.py": {
-      "sha256": "53af4dea6a4acf82668914c5ca0a13bbb9314a1fce16aee621eb23b6c8bd5db3",
-      "size": 10260,
-      "mode": "755"
+      "sha256": "8ab67ba4295b28c8371227bbdd6f1e54f2a5f448ab938ef2299dae072a61476d",
+      "size": 10488,
+      "mode": "644"
     },
     "requirements.txt": {
       "sha256": "37c917c66955daacbb3d4469a11e7b0ed54ee237cd28be3dedfd788aef09d4f5",
       "size": 10,
-      "mode": "755"
+      "mode": "644"
     }
   },
   "file_count": 3
