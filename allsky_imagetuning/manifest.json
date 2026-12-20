@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_imagetuning",
-  "generated_utc": "2026-10-16T20:52:28Z",
+  "generated_utc": "2026-12-20T08:09:46Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_imagetuning.py": {
-      "sha256": "2313df870d759f2a79882ac5038898444b733d3a0f514f8994881880fafecec3",
-      "size": 13299,
+      "sha256": "16c581739aa1c4addaf50c4c1b1a5cb625a5c4cc373f086e0827f53cda8ffe7a",
+      "size": 13331,
       "mode": "644"
     }
   },
