@@ -22,70 +22,70 @@ metaData = {
 	"events": [
 		"day",
 		"night",
-	    "periodic"
+		"periodic"
 	],
 	"experimental": "true",
 	"arguments":{
-	    "extradatafilename": "allskymqttsubscribe.json",
-	    "period": 60,
-	    "prefix": "",
-	    "mqttserver": "",
-	    "mqttport": 1883,
-	    "mqtttopic": "",
-	    "mqttusername": "",
-	    "mqttpassword": ""
-	    },
+		"extradatafilename": "allskymqttsubscribe.json",
+		"period": 60,
+		"prefix": "",
+		"mqttserver": "",
+		"mqttport": 1883,
+		"mqtttopic": "",
+		"mqttusername": "",
+		"mqttpassword": ""
+		},
 	"argumentdetails": {
-	    "mqttserver": {
-	        "required": "true",
-	        "description": "MQTT server to connect to",
-	        "help": "Example: 192.168.1.250."
-	    },
-	    "mqttport": {
-	        "required": "true",
-	        "description": "MQTT port to connect to",
-	        "help": "Example: 1883."
-	    },
-	    "mqtttopic": {
-	        "required": "true",
-	        "description": "MQTT Topic to subscribe to",
-	        "help": "Example: astro/NINA."
-	    },
-	    "mqttusername": {
-	        "required": "false",
-	        "description": "MQTT Username",
-	        "help": "Username for MQTT server."
-	    },
-	    "mqttpassword": {
-	        "required": "false",
-	        "description": "MQTT Password",
-	        "help": "Password for MQTT server."
-	    },
-	    "extradatafilename" : {
-	        "required": "true",
-	        "description": "Extra Data Filename",
-	        "help": "The name for the extra variables file."
-	    },
-	    "period" : {
-	        "required": "false",
-	        "description": "Read Every",
-	        "help": "Reads data every x seconds. Zero will disable this and run the check every time the periodic jobs run.",
-	        "type": {
-	            "fieldtype": "spinner",
-	            "min": 0,
-	            "max": 600,
-	            "step": 1
-	        }
-	    }
+		"mqttserver": {
+			"required": "true",
+			"description": "MQTT server to connect to",
+			"help": "Example: 192.168.1.250."
+		},
+		"mqttport": {
+			"required": "true",
+			"description": "MQTT port to connect to",
+			"help": "Example: 1883."
+		},
+		"mqtttopic": {
+			"required": "true",
+			"description": "MQTT Topic to subscribe to",
+			"help": "Example: astro/NINA."
+		},
+		"mqttusername": {
+			"required": "false",
+			"description": "MQTT Username",
+			"help": "Username for MQTT server."
+		},
+		"mqttpassword": {
+			"required": "false",
+			"description": "MQTT Password",
+			"help": "Password for MQTT server."
+		},
+		"extradatafilename" : {
+			"required": "true",
+			"description": "Extra Data Filename",
+			"help": "The name for the extra variables file."
+		},
+		"period" : {
+			"required": "false",
+			"description": "Read Every",
+			"help": "Reads data every x seconds. Zero will disable this and run the check every time the periodic jobs run.",
+			"type": {
+				"fieldtype": "spinner",
+				"min": 0,
+				"max": 600,
+				"step": 1
+			}
+		}
 	},
 	"changelog": {
-	    "v1.0.0" : [
-	        {
-	            "author": "Kumar Challa",
-	            "authorurl": "https://github.com/chvvkumar",
-	            "changes": "Initial Release"
-	        }
-	    ],
+		"v1.0.0" : [
+			{
+				"author": "Kumar Challa",
+				"authorurl": "https://github.com/chvvkumar",
+				"changes": "Initial Release"
+			}
+		],
 		"v1.0.1": [
 			{
 				"author": "Eric Claeys",
@@ -203,12 +203,12 @@ def mqttsubscribe(params, event):
 # Cleanup function to be called when the module is disabled
 def mqttimport_cleanup():
 	moduleData = {
-	    "metaData": metaData,
-	    "cleanup": {
-	        "files": [
-	            "allsky_mqttsubscribe.json"
-	        ],
-	        "env": {}
-	    }
+		"metaData": metaData,
+		"cleanup": {
+			"files": [
+				"allsky_mqttsubscribe.json"
+			],
+			"env": {}
+		}
 	}
 	s.cleanupModule(moduleData)
