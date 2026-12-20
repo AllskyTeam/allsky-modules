@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_esp32round",
-  "generated_utc": "2026-12-20T07:44:47Z",
+  "generated_utc": "2026-12-20T08:29:46Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_esp32round.py": {
-      "sha256": "016ba410e52ae13db090b5721a2835d629675053ddb2f432e23ff5eb845ca599",
-      "size": 6937,
+      "sha256": "686c9c798c4fa0d236cfd0a6679831295915841ea52aaa35139aa8cb51394157",
+      "size": 6995,
       "mode": "644"
     }
   },
