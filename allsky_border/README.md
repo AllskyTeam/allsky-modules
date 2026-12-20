@@ -4,7 +4,7 @@
 |-------------|-----------|
 | **Status**  | Stable |
 | **Level**   | Beginner |
-| **Runs In** | Daytime, Nighttime |
+| **Runs In** | Daytime and Nighttime flows |
 
 This module allows you to add a border to the captured image. This is useful if you
 do not have enough space on the image to place all of the overlay fields without overwriting
