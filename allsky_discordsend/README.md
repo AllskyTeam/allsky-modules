@@ -1,13 +1,15 @@
-# Post Image to Discord Module
+# Post to Discord
 
 |   |   |
 | ------------ | ------------ |
 | **Status**  | Experimental  |
 | **Level**  | Experienced  |
-| **Runs In**  | Daytime Capture, Nighttime Capture, Night to Day Transition  |
+| **Runs In**  | Daytime Capture, Nighttime Capture, Night to Day Transition flows |
 
 
 This module allows images to be sent to a Discord server using webhooks. Please see [Discord Webhooks](https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks "Discord Webhooks") for details on how to create webhooks.
+
+<br><br>
 
 |  Setting | Description  |
 | ------------ | ------------ |
@@ -29,6 +31,6 @@ This module allows images to be sent to a Discord server using webhooks. Please 
 | Timelapse | The webhook URL for the Timelapse video. |
 
 
-**NOTE:** There are limits when sending data to a Discord server. Please see [Discord Rate Limits](https://discord.com/developers/docs/topics/rate-limits "Discord Rate Limits") for detailed info.
+**NOTE:** There are limits when sending data to a Discord server. See [Discord Rate Limits](https://discord.com/developers/docs/topics/rate-limits "Discord Rate Limits") for detailed info.
 - Do not send images too frequently.
-- The maximum file size is 8Mb so you will have to modify the timelapse creation options to ensure the file is under the 8Mb limit.
+- The maximum file size is 8 MB so you will have to modify the timelapse creation options to ensure the file is under that limit.
