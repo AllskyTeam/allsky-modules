@@ -1,11 +1,7 @@
 '''
-allsky_startrails_mask.py
-
-Part of allsky postprocess.py modules.
 https://github.com/AllskyTeam/allsky
 
 Used to apply a mask and date text overlay to the startrails image after it has been generated.
-
 '''
 
 import allsky_shared as allsky_shared
@@ -37,10 +33,10 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 		self.process_dir = os.path.join(ALLSKY_IMAGES, default_date)
 
 	meta_data = {
-		"name": "Startrails Cleanup: Mask and Text Overlay",
-		"description": "Cleanup Startrails images by applying a mask and optionally adding the imaging date.",
+		"name": "Startrails Cleanup",
+		"description": "Cleanup Startrails images by applying a mask.",
 		"module": "allsky_startrails_mask", 
-		"version": "v1.0.0",   
+		"version": "v1.0.1",   
 		"centersettings": "false",
 		"testable": "true",
 		"group": "Image Adjustments",
@@ -356,6 +352,13 @@ class ALLSKYSTARTRAILSMASK(ALLSKYMODULEBASE):
 						"Initial release",
 						"Add mask and date text overlay to Startrails images"
 					]
+				}
+			],
+            "v1.0.1": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
 				}
 			]
 		}
