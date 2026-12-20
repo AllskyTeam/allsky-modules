@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_localai",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-20T07:44:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_localai.py": {
-      "sha256": "455d804f8acf12a5d2f401e173727f28b9efa0a5db1959fc48876b7676a19814",
-      "size": 9277,
+      "sha256": "99aae62b0905322eafd28215c2d46dffbebe8a619628009be855fa432be14646",
+      "size": 7629,
       "mode": "644"
     }
   },
