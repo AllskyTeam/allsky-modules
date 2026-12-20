@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "module": "allsky_pmsx003",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-20T07:44:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_pmsx003.py": {
-      "sha256": "2032a4565125106c8d1347dd53775034b438efd6afc5f68579f25aeec14a359f",
-      "size": 9364,
-      "mode": "755"
+      "sha256": "eb5f81c9d065bf16c02b14d6334cc99bc13e14ef8698a6c60a4ccb9e96aac9c4",
+      "size": 9386,
+      "mode": "644"
     },
     "charts/air_quality_chart.json": {
       "sha256": "c4deeda67fcfcc73c457dac982bd57d9b8cc9677eb998c4aa7d7e4338f570aab",
@@ -17,7 +17,7 @@
     "db/db_data.json": {
       "sha256": "83a4191d181fbf1506e833dc13f9359bd10ad91cf61a568c717b8f1bf3d59049",
       "size": 149,
-      "mode": "644"
+      "mode": "664"
     },
     "requirements.txt": {
       "sha256": "ab619df763e7c622b562d0cbf40832f4004367cefb6a3d9b2fa74e46c1058696",
