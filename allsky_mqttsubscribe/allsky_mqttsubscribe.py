@@ -99,7 +99,7 @@ metaData = {
 class ALLSKYMQTTSUBSCRIBE(ALLSKYMODULEBASE):
 	params = []
 	event = ''
- 
+
 	def run(self):
 		"""
 		Subscribes to an MQTT topic and processes incoming messages.
@@ -120,14 +120,14 @@ class ALLSKYMQTTSUBSCRIBE(ALLSKYMODULEBASE):
 		result = ""
 		extra_data = {}
 		extra_data_filename = 'allsky_mqttsubscribe.json'
-		self.debugmode = self.get_param('ALLSKYTESTMODE', False, bool)  
-		period = self.get_param('period', 60, int)  
-		mqtt_server = self.get_param('mqttserver', '', str)  
-		mqtt_port = self.get_param('mqttport', 8883, int) 
+		self.debugmode = self.get_param('ALLSKYTESTMODE', False, bool)
+		period = self.get_param('period', 60, int)
+		mqtt_server = self.get_param('mqttserver', '', str)
+		mqtt_port = self.get_param('mqttport', 8883, int)
 		mqtt_topic = self.get_param('mqtttopic', '', str)
 		mqtt_username = self.get_param('mqttusername', '', str)
 		mqtt_password = self.get_param('mqttpassword', '', str)
-    
+
 		should_run, diff = allsky_shared.shouldRun(metaData['module'], period)
 
 		if should_run or self.debugmode:
@@ -186,7 +186,7 @@ class ALLSKYMQTTSUBSCRIBE(ALLSKYMODULEBASE):
 				self.log(0, f'ERROR in {__file__}: Failed to connect to MQTT server: {e}')
 				result = "Failed to connect to MQTT server"
 
-		# Return the result if the module should not run yet    
+		# Return the result if the module should not run yet
 		else:
 			result = f'Will run in {(period - diff):.2f} seconds'
 			self.log(4, f'INFO: {result}')
@@ -198,8 +198,8 @@ def mqttsubscribe(params, event):
 	allsky_mqtt_subscribe = ALLSKYMQTTSUBSCRIBE(params, event)
 	result = allsky_mqtt_subscribe.run()
 
-	return result   
-    
+	return result
+
 # Cleanup function to be called when the module is disabled
 def mqttimport_cleanup():
 	moduleData = {
