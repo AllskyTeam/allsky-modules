@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "module": "allsky_border",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-20T07:42:20Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "dbdc1c3823ab2af88ef26c423f7f40424270465c87b876d7d88eb6e27bad33cd",
-      "size": 1234,
+      "sha256": "725567c2961b8eb608ea973168d44f43e9c4a1cd37becd73b22b6a6b33ba039f",
+      "size": 944,
       "mode": "644"
     },
     "allsky_border.py": {
-      "sha256": "d51fe08144a42f918b3fbb24dc474193811db0fd3256c01c6d06cf91f1620095",
-      "size": 3736,
-      "mode": "755"
+      "sha256": "9d042fff4b1032bb4c0049687f4e6a47c1298c2e677cb9ce057c10e22aad9404",
+      "size": 3713,
+      "mode": "644"
     }
   },
   "file_count": 2
