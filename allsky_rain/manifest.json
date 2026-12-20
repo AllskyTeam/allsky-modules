@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "module": "allsky_rain",
-  "generated_utc": "2026-08-31T20:49:29Z",
+  "generated_utc": "2026-12-20T07:44:48Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "ba856900cd9e084292a7654f309f47570ce341b921df7d9c9b515f4449698ff9",
-      "size": 1035,
-      "mode": "755"
+      "sha256": "a967d8890266624bce247c4dfab4d6766ea76a51254901b1926a9d7e027aebde",
+      "size": 1057,
+      "mode": "644"
     },
     "allsky_rain.py": {
-      "sha256": "1c8e1d92dc169078824d0c33ffd6642959f6a53deeadaabe649eb70ccaf1f828",
-      "size": 5006,
-      "mode": "755"
+      "sha256": "7b334867c2713250fabfb0c4020f2ede7b60d1dd3f0453589907eccb8ef5be87",
+      "size": 4885,
+      "mode": "644"
     },
     "charts/rain_chart.json": {
       "sha256": "a727b39be10dae7607418b9c5f859cec7d05fa425c83fefac6da41f367fb0547",
@@ -27,7 +27,7 @@
     "db/db_data.json": {
       "sha256": "ae2c0aca90ee0f4f4e61bb069e3862eba4c33955a45f074bf3b55c7d3bceb963",
       "size": 143,
-      "mode": "644"
+      "mode": "664"
     }
   },
   "file_count": 5
