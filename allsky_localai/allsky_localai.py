@@ -13,6 +13,7 @@ class ALLSKYLOCALAI(ALLSKYMODULEBASE):
 		"name": "Local Cloud Detection",
 		"description": "Detect clouds using local AI modules",
 		"module": "allsky_localai",
+		"group": "Image Analysis",
 		"version": "v1.0.1",
 		"events": [
 			"periodic"
@@ -47,8 +48,6 @@ class ALLSKYLOCALAI(ALLSKYMODULEBASE):
 				"tab": "Keras"
 			}
 		},
-		"businfo": [
-		],
 		"changelog": {
 			"v1.0.0" : [
 				{
