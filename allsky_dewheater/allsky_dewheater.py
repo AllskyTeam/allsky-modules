@@ -1,13 +1,4 @@
 """
-Allsky module.
-
-Modules in this directory are part of the Allsky post-processing and control
-system. They are loaded by the Allsky module runner, configured through module
-metadata, and can publish data for overlays, history, and database storage.
-Each module is responsible for one focused piece of behaviour and is designed
-to fit into the wider Allsky pipeline without requiring direct changes to the
-core application.
-
 This module provides dew heater control using Allsky environment data. Its job
 is to keep a dome, window, or protective cover above the dew point so that
 condensation does not form. It supports simple on/off control, variable PWM
@@ -57,11 +48,11 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 	"""
 
 	meta_data = {
-		"name": "Dew Heater Control",
+		"name": "Dew Heater",
 		"description": "Control a dew heater via a temperature and humidity sensor",
 		"docs": "docs/allsky_modules/extra/dew_heater.html",  
 		"module": "allsky_dewheater",
-		"version": "v2.0.1",
+		"version": "v2.0.2",
 		"events": [
 			"periodic",
 			"day",
@@ -1016,7 +1007,14 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 						"A failed GPIO switch is logged instead of stopping the periodic flow"
 					]
 				}
-			]                                             
+			],
+            "v2.0.2": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}
 	}
 
