@@ -9,9 +9,9 @@ from pathlib import Path
 class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Allsky Keogram",
-		"description": "Create a keogram.",
-		"version": "v0.0.2",
+		"name": "Generage Keogram",
+		"description": "Create a keogram.  Intended to replace the original creation mechanism.",
+		"version": "v0.0.3",
 		"pythonversion": "3.10.0",
 		"centersettings": "false",
 		"testable": "true",
@@ -211,7 +211,14 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 						"resize requires updated allsky_shared.py file"
 					]
 				}
-			]                            
+			],
+            "v0.0.3": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}                 
 	}
 
