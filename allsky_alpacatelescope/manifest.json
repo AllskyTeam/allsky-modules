@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_alpacatelescope",
-  "generated_utc": "2026-10-28T21:53:43Z",
+  "generated_utc": "2026-12-20T08:39:03Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_alpacatelescope.py": {
-      "sha256": "5133a4178e1b9106803e8f3084b3aed51f803e6cb96271684da3510a63d52048",
-      "size": 8979,
+      "sha256": "b8572f337f90b3ed2dba1e76c41784fccf6d507cc5e7a49545d967876521f9e8",
+      "size": 9212,
       "mode": "644"
     },
     "requirements.txt": {
