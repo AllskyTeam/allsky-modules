@@ -47,9 +47,9 @@ import numpy as np
 class ALLSKYAURORA(ALLSKYMODULEBASE):
 
     meta_data = {
-        "name": "Aurora Detector",
-        "description": "Flags a possible aurora: a green (over red and blue), structured glow low on the polar horizon, only when it is dark",
-        "version": "v1.0.0",
+        "name": "Detect Aurora",
+        "description": "Flag possible aurora.",
+        "version": "v1.0.1",
         "module": "allsky_aurora",
         "events": [
             "night"
@@ -379,7 +379,14 @@ class ALLSKYAURORA(ALLSKYMODULEBASE):
                         "Values in the Allsky database with charts, and in the Overlay Editor (AS_AURORA_*)"
                     ]
                 }
-            ]
+            ],
+            "v1.0.1": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
         }
     }
 
