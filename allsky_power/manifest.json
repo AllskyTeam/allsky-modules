@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "module": "allsky_power",
-  "generated_utc": "2026-12-20T07:44:47Z",
+  "generated_utc": "2026-12-20T09:06:49Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_power.py": {
       "sha256": "e0e2cb563872c950309e9e4649543649606cec55d9a4a7145fc1c8e86318dc90",
       "size": 15809,
-      "mode": "644"
+      "mode": "755"
     },
     "blocks/channel1.json": {
       "sha256": "90c0aac60f741b497477248c64417e67cb079c2ea73ffdcd3a36e399fd5ed9b6",
