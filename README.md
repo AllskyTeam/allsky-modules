@@ -1,5 +1,5 @@
-# AllSky Modules
+# Allsky Modules
 
 ## Installation
 
-Please use the package manager located within the Allsky module manager to install modules
+To install a module, please go to the WebUI's `Module Manager` page and click on the **Module Package Manager** icon.
