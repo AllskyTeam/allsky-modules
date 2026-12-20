@@ -1,10 +1,5 @@
 """
-allsky_mlx90614.py
-
-Part of allsky postprocess.py modules.
 https://github.com/AllskyTeam/allsky
-
-
 """
 
 import allsky_shared as allsky_shared
@@ -22,12 +17,12 @@ from datetime import timedelta
 class ALLSKYMLX90640(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Generate a thermal image",
-		"description": "Generate a thermal image from the MLX90640 IR Sensor",
+		"name": "Generate Thermal Image",
+		"description": "Generate a thermal image from the MLX90640 IR Sensor.",
 		"docs": "docs/allsky_modules/extra/mlx90640.html",     
 		"module": "allsky_mlx90640",
 		"centersettings": "false",
-		"version": "v1.0.2",
+		"version": "v1.0.3",
 		"extradatafilename": "allsky_mlx906040.json",
 		"group": "Data Sensor",  
 		"extradata": {
@@ -133,6 +128,13 @@ class ALLSKYMLX90640(ALLSKYMODULEBASE):
 					"author": "Michel Moriniaux",
 					"authorurl": "https://github.com/MichelMoriniaux",
 					"changes": "Added RoI"
+				}
+			],
+            "v1.0.3": [
+                {
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Renamed module for consistency with other modules"
 				}
 			]
 		}
