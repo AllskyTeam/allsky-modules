@@ -30,9 +30,9 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 				"enabled": "True",
 				"table": "allsky_rain",
 				"include_all": "true",
-    			"pk": "id",
-    			"pk_type": "int",
-       			"time_of_day_save": {
+				"pk": "id",
+				"pk_type": "int",
+	   			"time_of_day_save": {
 					"day": "always",
 					"night": "always",
 					"nightday": "always",
@@ -111,8 +111,8 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 					"changes": "Refactored for new module and variable system"
 				}
 			],
-            "v1.0.2": [
-                {
+			"v1.0.2": [
+				{
 					"author": "Eric Claeys",
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Renamed module for consistency with other modules"
