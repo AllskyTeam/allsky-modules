@@ -165,7 +165,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 			"html": {
 				"tab": "Help",
 				"source": "local",
-				"html": "<blockquote>This help is hard coded into the module's config. This is ok for very short text but not good for longer.</blockquote><p>I think this is going to be disabled so that help can be consolidated in documentation, which is probably a better idea anyway.  Will see about being able to enter some plain text that is not attached to an entry field.</p>",
+				"html": "coming...",
 				"type": {
 					"fieldtype": "html"
 				}
@@ -204,11 +204,11 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 					"author": "Kentner Cottingham",
 					"authorurl": "https://github.com/AllSkyTeam",
 					"changes": [
-						"New for Allsky v2025",
+						"New for Allsky v2026.10.01",
 						"New features: Inbuilt label & font settings, Rotation, Image resizing",
 						"Supports testing module configuration",
-						"test module: Upload currently not working due to sudo permissions thing",
-						"resize requires updated allsky_shared.py file"
+						"Test module: Upload currently not working due to sudo permissions thing",
+						"Resize requires updated allsky_shared.py file"
 					]
 				}
 			],
