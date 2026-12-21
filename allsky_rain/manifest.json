@@ -27,7 +27,7 @@
     "db/db_data.json": {
       "sha256": "ae2c0aca90ee0f4f4e61bb069e3862eba4c33955a45f074bf3b55c7d3bceb963",
       "size": 143,
-      "mode": "664"
+      "mode": "644"
     }
   },
   "file_count": 5
