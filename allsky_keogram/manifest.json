@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_keogram",
-  "generated_utc": "2026-12-20T07:44:47Z",
+  "generated_utc": "2026-12-21T16:56:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_keogram.py": {
-      "sha256": "b39d0c36797d1a9951674614afa8b07fab8caea71fbcdae780bdf3f155ffaa78",
-      "size": 14347,
+      "sha256": "89169f481635abf90763c165583cd1d037d0dec178eee32e1524de4f04901181",
+      "size": 14552,
       "mode": "644"
     }
   },

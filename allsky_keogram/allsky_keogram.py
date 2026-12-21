@@ -9,9 +9,9 @@ from pathlib import Path
 class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Generage Keogram",
-		"description": "Create a keogram.  Intended to replace the original creation mechanism.",
-		"version": "v0.0.3",
+		"name": "Generate Keogram",
+		"description": "Creates a keogram.  Intended to replace the original creation mechanism.",
+		"version": "v0.0.4",
 		"pythonversion": "3.10.0",
 		"centersettings": "false",
 		"testable": "true",
@@ -42,7 +42,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 			"expand" : {
 				"required": "false",
 				"description": "Expand",
-				"help": "Enable to expand keogram to the image width. (Will avoid tall skinny images).",
+				"help": "Enable to expand keogram to the image width to avoid tall skinny images.",
 				"tab": "Main Settings",
 				"type": {
 					"fieldtype": "checkbox"
@@ -217,6 +217,13 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
                     "author": "Eric Claeys",
 					"authorurl": "https://github.com/allskyteam",
                     "changes": "Renamed module for consistency with other modules"
+				}
+			],
+            "v0.0.4": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Fixed typo in module name"
 				}
 			]
 		}
