@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+
+DEBUG="false"
+USE_EXPERIMENTAL="false"		# Output a flag for experimental modules?  It makes the table wider...
+
+# Create a markdown table with info on all modules.
+# To use, redirect stdout to a file, than get into README.md and remove the old table and
+# read in the new one.
+# The table is the last thing in README.md so it's easy to remove.
+
+# This script should be run by the AllskyTeam for every release.
+
+
+if [[ $# -ne 0 ]]; then
+	MODULES=$*
+else
+	MODULES="$( find . -maxdepth 1 -mindepth 1 -type d -name 'allsky_*' | sed 's;^\./;;' )"
+	if [[ -z ${MODULES} ]]; then
+		echo "No modules found in ${PWD}." >&2
+		exit 1
+	fi
+fi
+
+function getValue()
+{
+	local VAR="${1}"
+	local FILE="${2}"
+	local STRING   X
+
+	STRING="\"${VAR}\""
+	if X="$( grep -m 1 "${STRING}" "${FILE}" )" ; then
+		# Handle spaces and tabs.
+		echo "${X}" | sed -e "s/${STRING}//" -e 's/://' -e 's/^[ \t]*//' -e 's/[ \t]*$//' -e 's/",$//' -e 's/"//g'
+	fi
+}
+
+MODULE_DOCS="https://allskyteam.github.io/allsky/"
+
+# Output the markdown table header.
+if [[ ${USE_EXPERIMENTAL} == "true" ]]; then
+	E=" Experimental |"
+	E_DASH=" ------------ |"
+else
+	E=""
+	E_DASH=""
+fi
+echo "Name<br>(Directory) | Description | Documentation |${E}"
+echo "---- | ----------- | ------------- |${E_DASH}"
+
+
+for M in ${MODULES}
+do
+	PY="${M}/${M}.py"
+
+	# Get the fields.
+	NAME="$( getValue "name" "${PY}" )"
+	[[ ${DEBUG} == "true" ]] && echo "NAME=[${NAME}]"
+
+	MODULE="$( getValue "module" "${PY}" )"
+	[[ ${DEBUG} == "true" ]] && echo "MODULE=[${MODULE}]"
+	if [[ -z ${MODULE} ]]; then
+		MODULE="? ${M}"
+	elif [[ ${MODULE} != "${M}" ]]; then
+#		echo "WARNING: The 'module' setting for directory [${M}] is [${MODULE}]." >&2
+		MODULE="${M}"	# For the TOC we want the directory name.
+	fi
+
+	DESCRIPTION="$( getValue "description" "${PY}" )"
+	[[ ${DEBUG} == "true" ]] && echo "DESCRIPTION=[${DESCRIPTION}]"
+
+	DOCS="$( getValue "docs" "${PY}" )"
+	if [[ -n ${DOCS} ]]; then
+		DOCS="[Documentation](${DOCS/docs\//${MODULE_DOCS}})"
+	fi
+	[[ ${DEBUG} == "true" ]] && echo "DOCS=[${DOCS}]"
+
+	DEPRECATED="$( getValue "deprecation" "${PY}" )"		# If it exists the value is usually "{"
+    if [[ -n ${DEPRECATED} ]]; then
+		DEPRECATED="**Deprecated**"
+		REPLACEDBY="$( getValue "replacedby" "${PY}" )"
+		[[ -n ${REPLACEDBY} && ${REPLACEDBY,,} != "none" ]] && DEPRECATED+=", replaced by ${REPLACEDBY}"
+	fi
+	[[ ${DEBUG} == "true" ]] && echo "DEPRECATED=[${DEPRECATED}]"
+
+	if [[ ${USE_EXPERIMENTAL} == "true" ]]; then
+		EXPERIMENTAL="$( getValue "experimental" "${PY}" )"
+		[[ -n ${EXPERIMENTAL} && ${EXPERIMENTAL,,} == "true" ]] && EXPERIMENTAL="Yes"
+		[[ ${DEBUG} == "true" ]] && echo "EXPERIMENTAL=[${EXPERIMENTAL}]"
+	fi
+
+	README="${M}/README.md"
+	if [[ -f ${README} ]]; then
+		[[ -n ${DOCS} ]] && DOCS="<br>${DOCS}"
+		DOCS="[README](${README})${DOCS}"		# README first
+	else
+		README=""
+	fi
+	[[ ${DEBUG} == "true" ]] && echo "README=[${README}]"
+
+	if [[ ${USE_EXPERIMENTAL} == "true" ]]; then
+		E=" ${EXPERIMENTAL} |"
+	else
+		E=""
+	fi
+	echo -n "| **${NAME}**<br>(${MODULE})"
+	if [[ -n ${DEPRECATED} ]]; then
+		echo -n "<br><br>:warning: ${DEPRECATED}"
+	fi
+	echo " | ${DESCRIPTION} | ${DOCS} |${E}"
+done | sort

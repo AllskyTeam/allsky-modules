@@ -1,21 +1,22 @@
-# Allsky Keolapse Timelapse Module
+# Generate Keolapse
 
 |||
 | ------------  | ------------   |
 | **Status**    | Stable         |
 | **Level**     | Intermediate   |
-| **Runs In**   | Night to Day Transition |
+| **Runs In**   | Night to Day Transition flow |
 | **Testable**  | Yes |
 
 This module creates a daily timelapse with an animated keogram ring (keolapse) that tracks like a clock in sync with the video. 
-The output can be created as the main Allsky timelapse (viewed in images and allsky website) or as a separate video file.
+The output can be created as the main Allsky timelapse or as a separate video file.  Either way, it can be viewed in the WebUI's **Images** page and/or in an Allsky Website.
+
 There are several settings that allow for customisation of the keolapse including position, size, and colors.  The module also supports upload, setup testing, and optional overlay variables.
 
 **Comments:**
  - It's okay for the resulting keolapse ring to expand beyond the base image.  The frame size will scale/adjust to fit it.
  - Use the Quick Setup Testing feature to figure out your keolapse settings.  Start with a debug image for size, positioning, and colors.  Then try a debug video.  
  - Once you are happy with the settings you can generate a full timelapse for a day/date.
-   - *On a Pi 4B processing 1000 images this can take 10 minutes or more depending on the video parameters you choose.*
+   - *NOTE: On a Pi 4B processing 1000 images this can take 10 minutes or more depending on the video parameters you choose.*
   
 
 **Prerequisites:**
@@ -27,13 +28,13 @@ There are several settings that allow for customisation of the keolapse includin
 | Video Settings                    |               |Default|
 | -------------                     | ------------- |------------- |
 | Generate Video                    | Enable daily timelapse generation. |Yes|
-| Generate Overlay Variables        | Publish AS_KEOLAPSE_* variables for overlays/other modules. |No|
-| Save Video As                     | Allsky Timelapse or Separate Video File. |Allsky Timelapse|
+| Generate Overlay Variables        | Publish `AS_KEOLAPSE_*` variables for overlays/other modules. |No|
+| Save Video As                     | `Allsky Timelapse` or `Separate Video File`. | `Allsky Timelapse` |
 | Upload Video                      | Upload generated video using configured destinations. |Yes|
 | Upload Thumbnail                  | Upload video thumbnail with the video upload. |Yes|
-| Remote Server File Name           | (Separate Video File only) Name of the video on a remote server, like Allsky's *Remote Video File Name*; the thumbnail gets the same name ending in .jpg. Empty keeps keolapse-YYYYMMDD.mp4. |keolapse.mp4|
+| Remote Server File Name           | (`Separate Video File` only) Name of the video on a remote server, like Allsky's *Remote Video File Name*; the thumbnail gets the same name ending in .jpg. Empty keeps `keolapse-YYYYMMDD.mp4`. |`keolapse.mp4`|
 | **Video Parameters**|||
-| Source                            | Use Module Settings or existing Allsky Settings Page values. |Module Settings|
+| Source                            | Use `Module Settings` or existing `Allsky Settings Page` values. |`Module Settings`|
 | Output Resolution                 | 720p / 1080p / 4k / Custom / No Resizing. |720p|
 | Custom Height                     | Target video height when using Custom resolution. |720|
 | FPS (speed)                       | Frames per second for output video. |30|

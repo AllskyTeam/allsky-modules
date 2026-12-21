@@ -9,13 +9,13 @@ from pathlib import Path
 class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Allsky Keogram",
-		"description": "Create a keogram.",
-		"version": "v0.0.2",
+		"name": "Generage Keogram",
+		"description": "Create a keogram.  Intended to replace the original creation mechanism.",
+		"version": "v0.0.3",
 		"pythonversion": "3.10.0",
 		"centersettings": "false",
 		"testable": "true",
-		"module": "allsky_keogram",    
+		"module": "allsky_keogram",
 		"group": "Allsky Core",
 		"events": [
 			"periodic",
@@ -46,7 +46,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"tab": "Main Settings",
 				"type": {
 					"fieldtype": "checkbox"
-				}                
+				}
 			},
 			"rotation" : {
 				"required": "false",
@@ -67,7 +67,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"tab": "Main Settings",
 				"type": {
 					"fieldtype": "checkbox"
-				}               
+				}
 			},
 			"resize": {
 				"required": "false",
@@ -84,7 +84,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "select",
 					"values": "Date and Time,Time Only,No Labels"
-				}              
+				}
 			},
 			"font_name": {
 				"required": "true",
@@ -94,7 +94,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "select",
 					"values": "Simplex,Plain,Duplex,Complex,Complex Small,Triplex,Script Simplex,Script Complex"
-				}              
+				}
 			},
 			"font_size": {
 				"required": "false",
@@ -106,7 +106,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 					"min": 1,
 					"max": 10,
 					"step": 0.1
-				}           
+				}
 			},
 			"font_thickness": {
 				"required": "false",
@@ -118,7 +118,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 					"min": 1,
 					"max": 10,
 					"step": 1
-				}           
+				}
 			},
 			"font_color": {
 				"required": "false",
@@ -159,13 +159,13 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 				"tab": "Testing and Debug",
 				"type": {
 					"fieldtype": "checkbox"
-				}               
+				}
 			},
 
 			"html": {
 				"tab": "Help",
 				"source": "local",
-				"html": "<blockquote>This help is hard coded into the module's config. This is ok for very short text but not good for longer.</blockquote><p>I think this is going to be disabled so that help can be consolidated in documentation, which is probably a better idea anyway.  Will see about being able to enter some plain text that is not attached to an entry field.</p>",
+				"html": "coming...",
 				"type": {
 					"fieldtype": "html"
 				}
@@ -204,15 +204,22 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 					"author": "Kentner Cottingham",
 					"authorurl": "https://github.com/AllSkyTeam",
 					"changes": [
-						"New for Allsky v2025",
+						"New for Allsky v2026.10.01",
 						"New features: Inbuilt label & font settings, Rotation, Image resizing",
 						"Supports testing module configuration",
-						"test module: Upload currently not working due to sudo permissions thing",
-						"resize requires updated allsky_shared.py file"
+						"Test module: Upload currently not working due to sudo permissions thing",
+						"Resize requires updated allsky_shared.py file"
 					]
 				}
-			]                            
-		}                 
+			],
+            "v0.0.3": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
+		}
 	}
 
 	def __execute_script(self, script_path: Path, *args: str) -> tuple[int, str, str]:
@@ -242,7 +249,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		except Exception as e:
 			return 1, "", str(e)
 
-	# Main Module Function - take the parameters and pass to the keogram script then to upload script. 
+	# Main Module Function - take the parameters and pass to the keogram script then to upload script.
 	def run(self):
 		upload = self.get_param('upload', False, bool)
 		expand = self.get_param('expand', False, bool)
@@ -268,7 +275,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		#return
 	
 		# Create keogram by deriving and passing parameters
-	 
+	
 		# define date as today minus 1.
 		#TODO: maybe a better varaible name than kdate?
 		kdate = (datetime.datetime.now() - datetime.timedelta(days=1)).strftime("%Y%m%d")
@@ -288,7 +295,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		output_dir = os.path.join(input_dir, "keogram")
 		os.makedirs(output_dir, exist_ok=True)  # safe to ensure it exists (but I think the keogram script creates it)
 
-		#TODO: get extension from allsky settings directly? 
+		#TODO: get extension from allsky settings directly?
 		full_file_name = allsky_shared.getSetting('filename')
 		_, file_ext = os.path.splitext(full_file_name)
 		ext = file_ext.lstrip('.')
@@ -415,7 +422,7 @@ class ALLSKYKEOGRAM(ALLSKYMODULEBASE):
 		self.log(1, f"INFO:  {result}")
 
 		return result
-  
+
 
 def keogram(params, event):
 	allsky_keogram = ALLSKYKEOGRAM(params, event)

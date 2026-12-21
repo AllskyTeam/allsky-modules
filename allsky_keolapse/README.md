@@ -1,11 +1,14 @@
-# Allsky Keolapse Module
+# Generate Keolapse (old)
+
+!!! Note
+    This module is being replaced by the `Generate Keolapse` module, which has more features.
 
 Creates a timelapse video with the night's keogram wrapped as a ring around the
 circular sky image, with a progress sweep showing the current position in the
 night. Inspired by [indi-allsky](https://github.com/aaronwmorris/indi-allsky)'s
 keogram timelapse feature.
 
-Built for the Allsky **v2025** module architecture (`ALLSKYMODULEBASE`).
+Built for the Allsky **v2026.10.01** module architecture (`ALLSKYMODULEBASE`).
 
 ## How it works
 
@@ -49,16 +52,16 @@ unsaved changes.
 
 ## Settings pulled from core Allsky
 
-- Image extension is derived from the core `filename` setting.
-- With **Use Timelapse Settings** enabled, the core `timelapsewidth`,
+- Image extension is derived from the `filename` setting.
+- With **Use Timelapse Settings** enabled, the `timelapsewidth`,
   `timelapseheight`, `timelapsefps`, `timelapsebitrate`, `timelapsevcodec`,
   `timelapsepixfmt` and `timelapsefflog` settings are used.
 - Uploads use the standard `scripts/upload.sh` and honor `uselocalwebsite`,
-  `useremotewebsite` and `useremoteserver`. The video is uploaded with its
+  `useremotewebsite`, and `useremoteserver`. The video is uploaded with its
   dated filename (`keolapse-YYYYMMDD.mp4`) into a dedicated subdirectory
   (default `keolapses`, configurable) so it never overwrites the regular
   timelapse video. For remote (sftp/scp/ftp) destinations this subdirectory
-  must already exist on the server; the local-website subdirectory is created
+  must already exist on the server; the local Website subdirectory is created
   automatically.
 
 ## Events
@@ -68,7 +71,7 @@ unsaved changes.
   alignment/debug images). With testing disabled, periodic runs are skipped so
   a video is not regenerated every periodic cycle.
 
-The module also supports the WebUI **[Test Module]** button; in test runs the
+The WebUI **[Test Module]** button is supported; in test runs the
 video is only uploaded if **Upload test video** is enabled.
 
 ## Overlay variables
@@ -83,8 +86,7 @@ extra requirements.
 
 ## Credits
 
-Original module by Jim Cauthen. v2025 refactor by Andy Felong
-(Martz-Kohl Observatory).
+Original module by Jim Cauthen. v2026.10.01 refactor by Andy Felong (Martz-Kohl Observatory).
 
 ### Thumbnails
 - A JPEG thumbnail is generated from the video and uploaded to a `thumbnails`

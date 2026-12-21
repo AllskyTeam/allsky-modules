@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_keotimelapse",
-  "generated_utc": "2026-11-06T15:12:24Z",
+  "generated_utc": "2026-12-20T07:44:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "7e3606d2101a743e2a5fe5c12cea4e5c40535d9d7b0cf331b15a4cb73bee74fb",
-      "size": 6868,
+      "sha256": "3b38ca6ad504e2c1005e2efdfdae4c570c5dd0db0312228752b3104bceae1ba4",
+      "size": 6939,
       "mode": "644"
     },
     "allsky_keotimelapse.py": {
-      "sha256": "27bc74c79db96424f0c2eec2b6e7902774376629867984fb1e1a368dbec1fc2a",
-      "size": 82681,
+      "sha256": "fc66f91d242d004827dde447b1a88e9b154b7b38187e20089e67c9998e8affdf",
+      "size": 82837,
       "mode": "644"
     }
   },

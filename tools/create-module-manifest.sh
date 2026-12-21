@@ -10,27 +10,27 @@ CURRENT_TMP_PATH=""
 
 cleanup_tmp() {
     if [[ -n ${CURRENT_TMP_PATH:-} ]]; then
-        rm -f -- "$CURRENT_TMP_PATH"
+        rm -f -- "${CURRENT_TMP_PATH}"
     fi
 }
 
 trap cleanup_tmp EXIT INT TERM
 
 usage() {
-    cat <<'USAGE'
-Usage:
-  tools/create-module-manifest.sh all
-  tools/create-module-manifest.sh --all
-  tools/create-module-manifest.sh allsky_adsb [allsky_other ...]
+    cat <<-USAGE
+		Usage:
+			tools/create-module-manifest.sh all
+			tools/create-module-manifest.sh --all
+			tools/create-module-manifest.sh allsky_adsb [allsky_other ...]
 
-Options:
-  --manifest-name NAME   Manifest filename to create in each module directory.
-                         Default: manifest.json
-  --dry-run              Print the manifest instead of writing it.
-  -h, --help             Show this help.
+			Options:
+				--manifest-name NAME   Manifest filename to create in each module directory.
+				  Default: manifest.json
+				--dry-run              Print the manifest instead of writing it.
+				-h, --help             Show this help.
 
-Run this from anywhere inside the allsky-modules git repository.
-USAGE
+			Run this from anywhere inside the allsky-modules git repository.
+	USAGE
 }
 
 die() {
@@ -39,7 +39,7 @@ die() {
 }
 
 json_escape() {
-    local value=$1
+    local value=${1}
     value=${value//\\/\\\\}
     value=${value//\"/\\\"}
     value=${value//$'\b'/\\b}
@@ -47,7 +47,7 @@ json_escape() {
     value=${value//$'\n'/\\n}
     value=${value//$'\r'/\\r}
     value=${value//$'\t'/\\t}
-    printf '%s' "$value"
+    printf '%s' "${value}"
 }
 
 repo_root() {
@@ -55,20 +55,20 @@ repo_root() {
 }
 
 validate_manifest_name() {
-    local name=$1
-    [[ $name != */* ]] || die "--manifest-name must be a filename, not a path"
-    [[ $name != "." && $name != ".." && -n $name ]] || die "Invalid manifest filename"
+    local name=${1}
+    [[ ${name} != */* ]] || die "--manifest-name must be a filename, not a path" >&2
+    [[ ${name} != "." && ${name} != ".." && -n ${name} ]] || die "Invalid manifest filename" >&2
 }
 
 parse_args() {
     while (($#)); do
-        case "$1" in
+        case "${1,,}" in
             --all|all)
                 ALL_MODULES=1
                 shift
                 ;;
             --manifest-name)
-                (($# >= 2)) || die "--manifest-name requires a value"
+                (($# >= 2)) || die "--manifest-name requires a value" >&2
                 MANIFEST_NAME=$2
                 shift 2
                 ;;
@@ -88,7 +88,7 @@ parse_args() {
                 done
                 ;;
             -*)
-                die "Unknown option: $1"
+                die "Unknown option: $1" >&2
                 ;;
             *)
                 MODULES+=("$1")
@@ -97,10 +97,10 @@ parse_args() {
         esac
     done
 
-    validate_manifest_name "$MANIFEST_NAME"
+    validate_manifest_name "${MANIFEST_NAME}"
 
     if ((ALL_MODULES == 1 && ${#MODULES[@]} > 0)); then
-        die "Specify either all modules or explicit module names, not both"
+        die "Specify either all modules or explicit module names, not both" >&2
     fi
 
     if ((ALL_MODULES == 0 && ${#MODULES[@]} == 0)); then
@@ -114,29 +114,29 @@ discover_modules() {
 
     while IFS= read -r -d '' module; do
         module=${module#./}
-        MODULES+=("$module")
+        MODULES+=("${module}")
     done < <(find . -maxdepth 1 -mindepth 1 -type d -name 'allsky_*' -print0 | LC_ALL=C sort -z)
 
-    ((${#MODULES[@]} > 0)) || die "No allsky_* module directories found"
+    ((${#MODULES[@]} > 0)) || die "No allsky_* module directories found" >&2
 }
 
 validate_module() {
-    local module=$1
+    local module=${1}
 
-    [[ $module =~ ^allsky_[A-Za-z0-9_]+$ ]] || die "Invalid module name: $module"
-    [[ -d $module ]] || die "Module directory not found: $module"
+    [[ ${module} =~ ^allsky_[A-Za-z0-9_]+$ ]] || die "Invalid module name: ${module}" >&2
+    [[ -d ${module} ]] || die "Module directory not found: ${module}" >&2
 }
 
 file_mode() {
-    stat -c '%a' -- "$1"
+    stat -c '%a' -- "${1}"
 }
 
 file_size() {
-    stat -c '%s' -- "$1"
+    stat -c '%s' -- "${1}"
 }
 
 file_sha256() {
-    sha256sum -- "$1" | awk '{print $1}'
+    sha256sum -- "${1}" | awk '{print $1}'
 }
 
 write_manifest() {
@@ -154,38 +154,38 @@ write_manifest() {
     local file_count=0
     local files=()
 
-    validate_module "$module"
+    validate_module "${module}"
 
     while IFS= read -r -d '' file; do
-        files+=("$file")
+        files+=("${file}")
     done < <(
-        find "$module" -type f \
-            ! -path "$module/$MANIFEST_NAME" \
-            ! -path "$module/.${MANIFEST_NAME}.tmp.*" \
+        find "${module}" -type f \
+            ! -path "${module}/${MANIFEST_NAME}" \
+            ! -path "${module}/.${MANIFEST_NAME}.tmp.*" \
             -print0 | LC_ALL=C sort -z
     )
 
-    ((${#files[@]} > 0)) || die "No files found in module: $module"
+    ((${#files[@]} > 0)) || die "No files found in module: ${module}" >&2
 
     generated_utc=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
-    manifest_path="$module/$MANIFEST_NAME"
-    tmp_path="$module/.${MANIFEST_NAME}.tmp.$$"
-    CURRENT_TMP_PATH=$tmp_path
+    manifest_path="${module}/${MANIFEST_NAME}"
+    tmp_path="${module}/.${MANIFEST_NAME}.tmp.$$"
+    CURRENT_TMP_PATH=${tmp_path}
 
     {
         printf '{\n'
         printf '  "schema_version": 1,\n'
-        printf '  "module": "%s",\n' "$(json_escape "$module")"
-        printf '  "generated_utc": "%s",\n' "$(json_escape "$generated_utc")"
+        printf '  "module": "%s",\n' "$(json_escape "${module}")"
+        printf '  "generated_utc": "%s",\n' "$(json_escape "${generated_utc}")"
         printf '  "hash_algorithm": "sha256",\n'
         printf '  "files": {\n'
 
         for file in "${files[@]}"; do
-            rel_path=${file#"$module/"}
-            escaped_path=$(json_escape "$rel_path")
-            sha=$(file_sha256 "$file")
-            size=$(file_size "$file")
-            mode=$(file_mode "$file")
+            rel_path=${file#"${module}/"}
+            escaped_path=$(json_escape "${rel_path}")
+            sha=$(file_sha256 "${file}")
+            size=$(file_size "${file}")
+            mode=$(file_mode "${file}")
 
             if ((first == 0)); then
                 printf ',\n'
@@ -193,46 +193,46 @@ write_manifest() {
             first=0
             file_count=$((file_count + 1))
 
-            printf '    "%s": {\n' "$escaped_path"
-            printf '      "sha256": "%s",\n' "$sha"
-            printf '      "size": %s,\n' "$size"
-            printf '      "mode": "%s"\n' "$(json_escape "$mode")"
+            printf '    "%s": {\n' "${escaped_path}"
+            printf '      "sha256": "%s",\n' "${sha}"
+            printf '      "size": %s,\n' "${size}"
+            printf '      "mode": "%s"\n' "$(json_escape "${mode}")"
             printf '    }'
         done
 
         printf '\n'
         printf '  },\n'
-        printf '  "file_count": %s\n' "$file_count"
+        printf '  "file_count": %s\n' "${file_count}"
         printf '}\n'
-    } > "$tmp_path"
+    } > "${tmp_path}"
 
     if ((DRY_RUN == 1)); then
         if ((${#MODULES[@]} > 1)); then
-            printf '%s\n' "--- $manifest_path ---"
+            printf '%s\n' "--- ${manifest_path} ---"
         fi
-        cat "$tmp_path"
-        rm -f -- "$tmp_path"
+        cat "${tmp_path}"
+        rm -f -- "${tmp_path}"
         CURRENT_TMP_PATH=""
         return
     fi
 
-    mv -f -- "$tmp_path" "$manifest_path"
+    mv -f -- "${tmp_path}" "${manifest_path}"
     CURRENT_TMP_PATH=""
-    printf 'Wrote %s (%s files)\n' "$manifest_path" "$file_count"
+    printf 'Wrote %s (%s files)\n' "${manifest_path}" "${file_count}"
 }
 
 main() {
     parse_args "$@"
 
     cd "$(repo_root)"
-    [[ -d .git ]] || die "This does not look like the root of a git checkout"
+    [[ -d .git ]] || die "This does not look like the root of a git checkout" >&2
 
     if ((ALL_MODULES == 1)); then
         discover_modules
     fi
 
     for module in "${MODULES[@]}"; do
-        write_manifest "$module"
+        write_manifest "${module}"
     done
 }
 

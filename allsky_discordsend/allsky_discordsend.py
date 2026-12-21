@@ -11,10 +11,10 @@ from io import BytesIO
 class ALLSKYDISCORD(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Post Image to Discord",
-		"description": "Post an image to a Discord server",
+		"name": "Post to Discord",
+		"description": "Post an image to a Discord server.",
 		"docs": "docs/allsky_modules/extra/discord.html",    
-		"version": "v1.0.3",
+		"version": "v1.0.4",
 		"pythonversion": "3.9.0",
 		"centersettings": "false",
 		"testable": "true", 
@@ -179,7 +179,14 @@ class ALLSKYDISCORD(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Updated for new module systen"
 				}
-			]                                        
+			],                                        
+            "v1.0.4": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}              
 	}
 

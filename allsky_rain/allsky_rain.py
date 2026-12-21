@@ -1,29 +1,24 @@
 '''
-allsky_rain.py
-
-Part of allsky postprocess.py modules.
 https://github.com/AllskyTeam/allsky
 
 This module interfaces to a digital rain detector.
-
-Expected parameters: None
 '''
 
 import allsky_shared as allsky_shared
 from allsky_base import ALLSKYMODULEBASE
-import sys 
+import sys
 
 class ALLSKYRAIN(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Rain Detection",
-		"description": "Detect rain via an external digital sensor",
-		"docs": "docs/allsky_modules/extra/rain.html",     
+		"name": "Detect Rain",
+		"description": "Detect rain via an external digital sensor.",
+		"docs": "docs/allsky_modules/extra/rain.html",
 		"module": "allsky_rain",
 		"centersettings": "false",
-		"testable": "true", 
-		"version": "v1.0.1", 
-		"group": "Data Sensor",     
+		"testable": "true",
+		"version": "v1.0.2",
+		"group": "Data Sensor",
 		"events": [
 			"day",
 			"night",
@@ -35,21 +30,21 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 				"enabled": "True",
 				"table": "allsky_rain",
 				"include_all": "true",
-    			"pk": "id",
-    			"pk_type": "int",    
-       			"time_of_day_save": {
+				"pk": "id",
+				"pk_type": "int",
+	   			"time_of_day_save": {
 					"day": "always",
 					"night": "always",
 					"nightday": "always",
 					"daynight": "always",
 					"periodic": "always"
-				}        
+				}
 			},
 			"values": {
 				"AS_RAINSTATE": {
 					"name": "${RAINSTATE}",
 					"format": "",
-					"sample": "",                
+					"sample": "",
 					"group": "Environment",
 					"description": "Rain state human readable",
 					"type": "string"
@@ -57,7 +52,7 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 				"AS_ALLSKYRAINFLAG": {
 					"name": "${ALLSKYRAINFLAG}",
 					"format": "",
-					"sample": "",                
+					"sample": "",
 					"group": "Environment",
 					"description": "Rain state boolean",
 					"type": "bool"
@@ -65,12 +60,12 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 				"AS_ALLSKYRAINFLAGINT": {
 					"name": "${ALLSKYRAINFLAGINT}",
 					"format": "",
-					"sample": "",                
+					"sample": "",
 					"group": "Environment",
 					"description": "Rain state integer",
 					"type": "number"
 				}
-			}                         
+			}
 		},
 		"arguments":{
 			"inputpin": "",
@@ -83,7 +78,7 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 				"help": "The input pin for the digital rain sensor.",
 				"type": {
 					"fieldtype": "gpio"
-				}           
+				}
 			},
 			"invertsensor" : {
 				"required": "false",
@@ -91,7 +86,7 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 				"help": "Normally the sensor will be high for clear and low for rain. This setting reverses that.",
 				"type": {
 					"fieldtype": "checkbox"
-				}               
+				}
 			},
 			"graph": {
 				"required": "false",
@@ -99,7 +94,7 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "graph"
 				}
-			}            
+			}
 		},
 		"changelog": {
 			"v1.0.0" : [
@@ -115,8 +110,15 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Refactored for new module and variable system"
 				}
-			]                                    
-		}         
+			],
+			"v1.0.2": [
+				{
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Renamed module for consistency with other modules"
+				}
+			]
+		}
 	}
 
 	def run(self):
@@ -149,7 +151,7 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 						extra_data['AS_RAINSTATE'] = result_state
 						extra_data['AS_ALLSKYRAINFLAG'] = rain_flag
 						extra_data['AS_ALLSKYRAINFLAGINT'] = int(bool(rain_flag))
-      
+
 						allsky_shared.saveExtraData(self.meta_data['extradatafilename'], extra_data, self.meta_data['module'], self.meta_data['extradata'])
 
 						result = f'Rain State: Its {result_state}'
@@ -169,17 +171,17 @@ class ALLSKYRAIN(ALLSKYMODULEBASE):
 				allsky_shared.deleteExtraData(self.meta_data['extradatafilename'])
 
 		except Exception as e:
-			eType, eObject, eTraceback = sys.exc_info()            
+			eType, eObject, eTraceback = sys.exc_info()
 			result = str(e)
 			self.log(0, f'ERROR in {__file__}: Module rain failed on line {eTraceback.tb_lineno} - {e}')
 
 		return result
-        
+
 def rain(params, event):
 	allsky_rain = ALLSKYRAIN(params, event)
 	result = allsky_rain.run()
 
-	return result   
+	return result
 
 def rain_cleanup():
 	moduleData = {

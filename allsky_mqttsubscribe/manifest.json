@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_mqttsubscribe",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-20T09:06:49Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "55583486c943c8bda5c4c9601705d4b1b481be949f9da32d033820211fedcfe3",
-      "size": 3038,
+      "sha256": "ac7be6582f57b53e52f3fbc9db155796f2c01b587651c6c9560dc1be6b60c0e8",
+      "size": 2773,
       "mode": "644"
     },
     "allsky_mqttsubscribe.py": {
-      "sha256": "133699803696b4ebb04354c2e35cae76ff462dd259fca24e974c869bf5fdc613",
-      "size": 6467,
+      "sha256": "0ed2fabcd454f3a183e886c0d955cd9d7aa7579d9c051ea867589ca0aa7d4511",
+      "size": 6202,
       "mode": "755"
     },
     "requirements.txt": {

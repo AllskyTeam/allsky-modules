@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_rain",
-  "generated_utc": "2026-08-31T20:49:29Z",
+  "generated_utc": "2026-12-20T09:06:49Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "ba856900cd9e084292a7654f309f47570ce341b921df7d9c9b515f4449698ff9",
-      "size": 1035,
+      "sha256": "a967d8890266624bce247c4dfab4d6766ea76a51254901b1926a9d7e027aebde",
+      "size": 1057,
       "mode": "755"
     },
     "allsky_rain.py": {
-      "sha256": "1c8e1d92dc169078824d0c33ffd6642959f6a53deeadaabe649eb70ccaf1f828",
-      "size": 5006,
+      "sha256": "7b334867c2713250fabfb0c4020f2ede7b60d1dd3f0453589907eccb8ef5be87",
+      "size": 4885,
       "mode": "755"
     },
     "charts/rain_chart.json": {

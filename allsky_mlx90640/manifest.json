@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_mlx90640",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-20T09:06:49Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_mlx90640.py": {
-      "sha256": "4e3c209c8ee6c8ba88068909f1abaef6852d18c176f5fbe8e8a128d4cda4b637",
-      "size": 6435,
+      "sha256": "da5106bcb8af1a6298f4f2c0572f9014d4e58e7ccd5ce4b72279f92b2ba859dc",
+      "size": 6478,
       "mode": "755"
     },
     "charts/ir_temp_chart.json": {
@@ -17,12 +17,12 @@
     "db/db_data.json": {
       "sha256": "b3ca5ee98ae47595e8b3eacffcda36764e43a53af7d1aba7bc32d177ab920343",
       "size": 141,
-      "mode": "644"
+      "mode": "664"
     },
     "requirements.txt": {
       "sha256": "5d6f9c0103c33e5d4c9e9b3e45ef41a85ca6377d70f48a7385ddf3311b8d3f23",
       "size": 37,
-      "mode": "755"
+      "mode": "644"
     }
   },
   "file_count": 4

@@ -1,28 +1,29 @@
-""" allsky_script.py
-
-Part of allsky postprocess.py modules.
+"""
 https://github.com/thomasjacquin/allsky
 
-This module will create a resized image that can be used on a round display
+This module creates a resized image that can be used on a round display
 """
+
 import allsky_shared as allsky_shared
 from allsky_base import ALLSKYMODULEBASE
 import os
-import cv2 
+import cv2
 import pathlib
 
 class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
-    
+
     meta_data = {
-        "name": "AllSKY Round Display",
-        "description": "Exports an image for use on a round oled display",
-		"docs": "docs/allsky_modules/extra/esp32round.html",           
-        "version": "v1.0.0",    
+        "name": "Create Round Image",
+        "description": "Creates an image for use on a round OLED display.",
+		"docs": "docs/allsky_modules/extra/esp32round.html",
+		"module": "esp32round",
+		"group": "Image Adjustments",
+        "version": "v1.0.1",
         "events": [
             "day",
             "night"
         ],
-        "experimental": "false",    
+        "experimental": "false",
         "arguments":{
             "roi": "",
             "size34": 800,
@@ -47,7 +48,7 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "checkbox"
 				}
-			},            
+			},
             "size34" : {
                 "required": "false",
                 "description": "3.4 Inch image size",
@@ -64,7 +65,7 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
 					"values": [
 						"enable34"
 					]
-				}                 
+				}
             },
 			"filename34": {
 				"description": "Filename",
@@ -75,15 +76,15 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
 					"values": [
 						"enable34"
 					]
-				}    
-			},            
+				}
+			},
 			"enable4" : {
 				"required": "false",
 				"description": "Enable 4 inch display",
 				"type": {
 					"fieldtype": "checkbox"
 				}
-			},             
+			},
             "size4" : {
                 "required": "false",
                 "description": "4 Inch image size",
@@ -100,7 +101,7 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
 					"values": [
 						"enable4"
 					]
-				}                 
+				}
             },
 			"filename4": {
 				"description": "Filename",
@@ -111,9 +112,9 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
 					"values": [
 						"enable4"
 					]
-				}      
-			}     
-                          
+				}
+			}
+
         },
 		"changelog": {
 			"v1.0.0" : [
@@ -122,8 +123,15 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Initial Release"
 				}
-			]  
-		}                  
+			],
+            "v1.0.1": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
+		}
     }
 
     def write_image(self, image, path, quality):
@@ -136,17 +144,17 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
             if fileExtension == ".jpg":
                 cv2.imwrite(path, image, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
             else:
-                cv2.imwrite(path, image, [int(cv2.IMWRITE_PNG_COMPRESSION), quality]) 
+                cv2.imwrite(path, image, [int(cv2.IMWRITE_PNG_COMPRESSION), quality])
         except:
             result = False
-        
+
         return result
 
     def create_image(self, roi, size, quality, filename):
         if quality is not None:
             quality = int(quality)
             binning = allsky_shared.get_environment_variable('AS_BIN')
-            
+
             if binning is None:
                 binning = 1
             binning = int(binning)
@@ -161,7 +169,7 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
                 result = f"Invalid ROI for allsky_round module {e}"
                 allsky_shared.log(1, f"ERROR: {result}")
                 return result
-                
+
             try:
                 cropped = allsky_shared.image[y:y1, x:x1]
                 resized = cv2.resize(cropped, (size, size), interpolation=cv2.INTER_LINEAR)
@@ -169,16 +177,16 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
                 result = f"Failed to crop image {e}"
                 allsky_shared.log(1, f"ERROR: {result}")
                 return result
-        
+
             allsky_filename = allsky_shared.getSetting("filename")
             ext = os.path.splitext(allsky_filename)[1][1:]
-    
+
             save_dir = allsky_shared.get_environment_variable("CAPTURE_SAVE_DIR")
             if save_dir is None:
                 save_dir = allsky_shared.get_environment_variable("ALLSKY_CURRENT_DIR")
-                
+
             path = os.path.join(save_dir, f"{filename}.{ext}")
-                        
+
             if self.write_image(resized, path, quality):
                 result = f"Image cropped, resized and saved to {path}"
                 allsky_shared.log(1, result)
@@ -188,28 +196,28 @@ class ALLSKYESP32ROUND(ALLSKYMODULEBASE):
         else:
             result = "Cannot determine the image quality. Intermediate image NOT saved."
             allsky_shared.log(1, f"ERROR: {result}")
-          
+
         return result
-                              
+
     def run(self):
         result = ''
-        
+
         quality = allsky_shared.get_setting("quality")
-        roi = self.get_param('roi', '', str)  
+        roi = self.get_param('roi', '', str)
 
         enabled34 = self.get_param('enable34', False, bool)
         enabled4 = self.get_param('enable4', False, bool)
-        size34 = self.get_param('size34', 800, int)  
-        size4 = self.get_param('size4', 720, int)  
-        filename34 = self.get_param('filename34', 'resized_34', str) 
-        filename4 = self.get_param('filename4', 'resized_4', str) 
-        
+        size34 = self.get_param('size34', 800, int)
+        size4 = self.get_param('size4', 720, int)
+        filename34 = self.get_param('filename34', 'resized_34', str)
+        filename4 = self.get_param('filename4', 'resized_4', str)
+
         result34 = ''
         result4 = ''
-        
-        if enabled34:            
+
+        if enabled34:
             result34 = self.create_image(roi, size34, quality, filename34)
-            
+
         if enabled4:
             result4 = self.create_image(roi, size4, quality, filename4)
 

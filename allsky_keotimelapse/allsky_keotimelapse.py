@@ -33,10 +33,10 @@ timelapse_debug_test = False
 class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Allsky Keolapse/Timelapse",
-		"description": "Creates Timelapse video with additional keolapse overlays.  Also caters for 'generate for day' functions.",
-		"module": "allsky_keolapse", 
-		"version": "v1.2.4",   
+		"name": "Create Keolapse",
+		"description": "Creates Timelapse video with additional keolapse overlays.",
+		"module": "allsky_keolapse",
+		"version": "v1.2.5",
 		"centersettings": "false",
 		"testable": "true",
 		"group": "Allsky Core",
@@ -125,7 +125,7 @@ class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 			"timelapse_keep_sequence" : "false"
 		},
 
-		"argumentdetails" : {        
+		"argumentdetails" : {
 			"timelapse_create" : {
 				"required": "false",
 				"description": "Video",
@@ -234,7 +234,6 @@ class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 					"fieldtype": "html"
 				}
 			},
-			
 	
 			"timelapse_use_AS_settings": {
 				"required": "false",
@@ -935,6 +934,13 @@ class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/benhartwich",
 					"changes": "With Video Parameters set to 'Allsky Settings Page', the Extra Parameters from Allsky's Timelapse settings are used too (#430)."
 				}
+			],
+            "v1.2.5": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
 			]
 		}
 	}
@@ -1229,7 +1235,7 @@ class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 		
 
 		# parse start /end date from first process_dir for sunwait
-		#get this from passed array 
+		#get this from passed array
 		start_dir = process_dir
 		end_dir = process_dir		# placeholder for processing multiple dirs someday
 		dirs = [start_dir]			# as array for future capbility (eg process two folders for noon-noon timelapse)
@@ -1262,7 +1268,7 @@ class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 			#call sunwait script
 			sunwait = "/usr/bin/sunwait"
 			night_st_params = [
-				"list", "1", lat, lon, 
+				"list", "1", lat, lon,
 		  		"sunset",
 				"y", y1, "m", m1, "d", d1,
 				"angle", str(angle)
@@ -1436,7 +1442,7 @@ class ALLSKYKEOTIMELAPSE(ALLSKYMODULEBASE):
 			allsky_shared.check_and_create_directory(output_dir)
 		elif self.get_param("keolapse_save_as", "allsky timelapse", str).lower() == "allsky timelapse":
 			output_dir = source_dir
-		else: 
+		else:
 			output_dir = os.path.join(source_dir, "keolapse")
 			allsky_shared.check_and_create_directory(output_dir)
 
@@ -2381,7 +2387,7 @@ def keotimelapse(params, event):
 	allsky_keotimelapse = ALLSKYKEOTIMELAPSE(params, event)
 	result = allsky_keotimelapse.run()
 
-	return result 
+	return result
 
 def keotimelapse_cli(argv=None):
 	"""Create and/or upload the keolapse of one day from the command line.

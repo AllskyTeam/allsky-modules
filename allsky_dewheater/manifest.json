@@ -1,12 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_dewheater",
-  "generated_utc": "2026-10-02T07:13:51Z",
+  "generated_utc": "2026-12-20T09:06:49Z",
   "hash_algorithm": "sha256",
   "files": {
+    "README.md": {
+      "sha256": "c5462f097c7249fb742ff279725f87c66ee4079b82db8b54ada283b55a25343f",
+      "size": 1496,
+      "mode": "644"
+    },
     "allsky_dewheater.py": {
-      "sha256": "5623aabb666c57318a38d3e2a7c09e167e4c00994288c383ba6bdb9882ab826c",
-      "size": 62682,
+      "sha256": "54701333eb4b63b708bff8ac9c1d071e7c32865bb2521081a26f8bb3dbf1414d",
+      "size": 62439,
       "mode": "755"
     },
     "blocks/dew1.json": {
@@ -22,7 +27,7 @@
     "charts/dewheater_pwm_guage.json": {
       "sha256": "4673060e4e126e434b05952626d720fd4662cd9bd35db76ba6fe8d3d95f01099",
       "size": 272,
-      "mode": "755"
+      "mode": "644"
     },
     "charts/dewheater_state_chart.json": {
       "sha256": "79618ee0e595150b1735b5907d5ce832dbe8f6db5c7cd39e886eeb460b879df4",
@@ -37,17 +42,12 @@
     "db/db_data.json": {
       "sha256": "93977f555a554d3d7e25baa6f0c476a8889582a23b53904cae26017468df48dc",
       "size": 148,
-      "mode": "644"
-    },
-    "readme.txt": {
-      "sha256": "86d84743c604542124afd8a627be904842f060911a13a438f45c323a5d3cea5d",
-      "size": 1340,
-      "mode": "644"
+      "mode": "664"
     },
     "requirements.txt": {
       "sha256": "7adc7c7f20ffbcf5bbbcd6950cb06ef7b5761a8a1858e8233f6e1339b3c67a13",
       "size": 222,
-      "mode": "755"
+      "mode": "644"
     }
   },
   "file_count": 9

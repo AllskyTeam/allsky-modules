@@ -18,20 +18,20 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 	n2_5 - number of particles with diameter greater than 2.5 Î¼m (in 100 ml of air)
 	n5_0 - number of particles with diameter greater than 5.0 Î¼m (in 100 ml of air)
 	n10 - number of particles with diameter greater than 10 Î¼m (in 100 ml of air)
- 
+
 	Air quality index calculations from https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
- 
+
 	NOTE: On pi 5 requires
  		dtparam=uart0
 		enable_uart=1
 	'''
 
 	meta_data = {
-		"name": "Air Quality Monitor",
-		"description": "Monitor air quality using a pms5003, pms7003 or pmsa003",
-		"docs": "docs/allsky_modules/extra/air_quality.html",   
+		"name": "Monitor Air Quality",
+		"description": "Monitor air quality using a pms5003, pms7003, or pmsa003 sensor.",
+		"docs": "docs/allsky_modules/extra/air_quality.html",
 		"module": "allsky_pmsx003",
-		"version": "v1.0.2",
+		"version": "v1.0.3",
 		"events": [
 			"periodic",
 			"day",
@@ -41,22 +41,22 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 		"centersettings": "false",
 		"testable": "true",
 		"extradatafilename": "allsky_pmsx003.json",
-		"group": "Data Sensor",  
+		"group": "Data Sensor",
 		"extradata": {
 			"database": {
 				"enabled": "True",
 				"table": "allsky_airquality",
-    			"include_all": "false",       
+    			"include_all": "false",
     			"pk": "id",
-    			"pk_type": "int",    
+    			"pk_type": "int",
        			"time_of_day_save": {
 					"day": "always",
 					"night": "always",
 					"nightday": "always",
 					"daynight": "always",
 					"periodic": "always"
-				} 
-			},      
+				}
+			},
 			"values": {
 				"AS_PM1_0CF1": {
 					"name": "${PM1_0CF1}",
@@ -184,8 +184,8 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 					"database": {
 						"include" : "true"
 					}
-				}                                    
-			}                         
+				}
+			}
 		},
 		"arguments":{
 			"serialport": "serial0"
@@ -201,7 +201,7 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 					"fieldtype": "ajaxselect",
 					"url": "includes/moduleutil.php?request=SerialPorts",
 					"placeholder": "Select a serial port"
-				}         
+				}
 			},
 			"graph": {
 				"required": "false",
@@ -212,7 +212,7 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 			}
 		},
 		"businfo": [
-		],    
+		],
 		"changelog": {
 			"v1.0.0" : [
 				{
@@ -220,7 +220,14 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Initial Release"
 				}
-			]                                                         
+			],
+            "v1.0.3": [
+                {
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}
 	}
 
@@ -253,7 +260,7 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 		(425, 504),
 		(505, 604),
 	)
-    
+
 	def _PM2_5(self, data):
 		return self._calculate_aqi(self._PM2_5_DATA, data)
 
@@ -282,20 +289,20 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 			return 'Very Unhealthy'
 		else:
 			return 'Hazardous'
-    
+
 	def _air_quality_index(self, pm2_5_atm, pm10_0_atm):
 		pm2_5 = self._PM2_5(pm2_5_atm)
 		pm10_0 = self._PM10_0(pm10_0_atm)
 		return max(pm2_5, pm10_0)
-        
+
 	def run(self):
 		extra_data = {}
-		serial_port = self.get_param('serialport', 'serial0', str, True)   
+		serial_port = self.get_param('serialport', 'serial0', str, True)
 
 		self.log(4, f'INFO: Using device "/dev/{serial_port}"')
 		try:
 			sensor = Pms7003Sensor(f'/dev/{serial_port}')
-  
+
 			sensor_values = sensor.read()
 			for key, value in sensor_values.items():
 				extra_data[f'AS_{key.upper()}'] = value
@@ -314,7 +321,7 @@ class ALLSKYPMSX003(ALLSKYMODULEBASE):
 		except Exception as e:
 			eType, eObject, eTraceback = sys.exc_info()
 			result = f'Module readOpenWeather failed on line {eTraceback.tb_lineno} - {e}'
-			self.log(0, f'ERROR in {__file__}: {result}')      
+			self.log(0, f'ERROR in {__file__}: {result}')
 
 		return result
 
@@ -322,8 +329,8 @@ def pmsx003(params, event):
 	allsky_pmsx003 = ALLSKYPMSX003(params, event)
 	result = allsky_pmsx003.run()
 
-	return result   
-    
+	return result
+
 def pmsx003_cleanup():
 	module_data = {
 	    "metaData": ALLSKYPMSX003.meta_data,
