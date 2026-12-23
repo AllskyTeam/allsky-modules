@@ -214,7 +214,7 @@ class HourTicks:
 	major_length: int = 8
 	minor_length: int = -1					# Calculated at runtime, relative to major_length
 	major_thickness: int = 7
-	minor_thickness: int = -1      			# Calculated at runtime, relative to major_thickness
+	minor_thickness: int = -1				# Calculated at runtime, relative to major_thickness
 	major_colour: BGRA = (255, 255, 255, 255)
 	minor_colour: BGRA = (255, 255, 255, 220)
 	enabled: bool = True
@@ -304,8 +304,8 @@ class Theme:
 	"""Default BGRA colours."""
 	night: 					BGRA = (84, 18, 19, 255)
 	astronomical_twilight:  BGRA = (105, 85, 70, 240)
-	nautical_twilight:      BGRA = (155, 125, 95, 250)
-	civil_twilight:         BGRA = (190, 150, 125, 250)
+	nautical_twilight:		BGRA = (155, 125, 95, 250)
+	civil_twilight:			BGRA = (190, 150, 125, 250)
 	sky_day: 				BGRA = (255, 175, 70, 255)
 	sun_day: 				BGRA = (45, 220, 255, 255)
 	moon_above: 			BGRA = (235, 235, 235, 250)
@@ -555,7 +555,7 @@ class CircularTimelineRenderer:
 			return
 
 		center = (self.cx, self.cy)
-		illumination = max(0.0, min(1.0, moon_phase.illumination_pct / 100.0))      # 0.0 to 1.0
+		illumination = max(0.0, min(1.0, moon_phase.illumination_pct / 100.0))		# 0.0 to 1.0
 		# Terminator ellipse half-width: 0 at quarter phase, full radius at new/full moon.
 		terminator_width = int(round(radius * abs(2 * illumination - 1)))
 		lit_start, lit_end = (-90, 90) if moon_phase.waxing else (90, 270)
@@ -563,7 +563,7 @@ class CircularTimelineRenderer:
 		lit_mask = np.zeros(canvas.shape[:2], dtype=np.uint8)
 		disk_mask = np.zeros_like(lit_mask)
 		# image, center, readius, color, thickness, lineType, shift
-		cv2.circle(disk_mask, center, radius, 255, -1)      # White circle for mask
+		cv2.circle(disk_mask, center, radius, 255, -1)		# White circle for mask
 
 		# image, center, axes, angle, startAngle, endAngle, color, thickness, lineType, shift
 		cv2.ellipse(lit_mask, center, (radius, radius), 0, lit_start, lit_end, 255, -1)
@@ -1149,7 +1149,7 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 
 		Scaling = self.get_param("img_scaling", 1.0, float, True)
 
-		ScalingPartial = Scaling / 2    # For things that don't look good scaled all the way
+		ScalingPartial = Scaling / 2		# For things that don't look good scaled all the way
 		if ScalingPartial < 1:
 			ScalingPartial = 1
 		CanvasSize = int(CanvasSizeBase * Scaling)
