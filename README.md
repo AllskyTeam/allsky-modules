@@ -49,6 +49,7 @@ Name<br>(Directory) | Description | Documentation |
 | **Monitor Air Quality**<br>(_allsky_pmsx003_) | Monitor air quality using a pms5003, pms7003, or pmsa003 sensor. | [Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/air_quality.html) |
 | **Monitor Pi Current and Voltage**<br>(_allsky_ina3221_)<br><br>:warning: **Deprecated**, replaced by allsky_power | Monitor Pi current and voltage using an ina3221 | [README](allsky_ina3221/README.md) |
 | **Monitor Pi Power**<br>(_allsky_power_) | Monitor Pi current and voltage using an ina219/ina260/ina3221 sensor. | [Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/power.html) |
+| **Moon Dial**<br>(_allsky_moondial_) | Generates a 24-hour 'moondial' image for overlays that shows the moon's phase and when it is visible in the sky relative to time of day. | [README](allsky_moondial/README.md) |
 | **Night Recap**<br>(_allsky_nightrecap_) | Every morning one picture and one short video of the night: clear hours, meteors, satellites, aurora | [README](allsky_nightrecap/README.md) |
 | **Open Weather Map**<br>(_allsky_openweathermap_) | Obtain weather data from the Open Weather Map service | [README](allsky_openweathermap/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/owm.html) |
 | **Output Disk Drive Temperature**<br>(_allsky_hddtemp_) | Output Disk Drive Temperature for use in overlays. | [Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/hddtemp.html) |
@@ -56,7 +57,7 @@ Name<br>(Directory) | Description | Documentation |
 | **Post to Discord**<br>(_allsky_discordsend_) | Post an image to a Discord server. | [README](allsky_discordsend/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/discord.html) |
 | **Publish Data to Redis/MQTT/REST/influxDB**<br>(_allsky_publishdata_) | Publish Allsky data to Redis, MQTT, REST, or influxDB | [README](allsky_publishdata/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/publish_data.html) |
 | **Run a Script**<br>(_allsky_script_) | Run a custom script | [README](allsky_script/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/run_script.html) |
-| **Save Data to influxdb**<br>(_allsky_influxdb_)<br><br>:warning: **Deprecated**, replaced by allsky_publishdata | Save data from Allsky to influxdb | [README](allsky_influxdb/README.md) |
+| **Save Data to influxdb**<br>(_allsky_influxdb_)<br><br>:warning: **Deprecated**, replaced by allsky_publishdata | Save data from Allsky to influxdb. | [README](allsky_influxdb/README.md) |
 | **Set a GPIO Pin**<br>(_allsky_gpio_) | Set a GPIO Pin during day/night and night/day transition | [README](allsky_gpio/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/gpio.html) |
 | **SharedSky**<br>(_allsky_sharedsky_) | Send images and meteors to SharedSky, measured with other cameras | [README](allsky_sharedsky/README.md) |
 | **Sky Map**<br>(_allsky_skymap_) | Limiting magnitude and sky brightness direction by direction: light domes, dark directions and transparency | [README](allsky_skymap/README.md) |
