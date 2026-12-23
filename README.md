@@ -14,10 +14,10 @@ Name<br>(Directory) | Description | Documentation |
 ---- | ----------- | ------------- |
 | **Add Image Border**<br>(allsky_border) | Add a border to an image. | [README](allsky_border/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/border.html) |
 | **ADS-B Aircraft Tracking Data**<br>(allsky_adsb) | Provide aircraft data for display on images | [README](allsky_adsb/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/adsb.html) |
-| **Allsky Example 1 API Module**<br>(allsky_example1) | A simple example module for Allsky to access an API. | [Documentation](/developer_guide/building_module/3rd_party_api.html) |
-| **Allsky Example 2 i2c Module**<br>(allsky_example2) | A simple example module to read an sht40 sensor. | [Documentation](/developer_guide/building_module/accessing_sensor.html) |
-| **Allsky Example 3 Database Module**<br>(allsky_example3) | A simple example module for Allsky to save data to the database. | [Documentation](/developer_guide/building_module/database.html) |
-| **Allsky Example Module**<br>(allsky_example) | A simple example module for Allsky. | [Documentation](/developer_guide/building_module/simple_module.html) |
+| **Allsky Example 1 API Module**<br>(allsky_example1) | A simple example module for Allsky to access an API. | [Documentation](https://allskyteam.github.io/allsky/developer_guide/building_module/3rd_party_api.html) |
+| **Allsky Example 2 i2c Module**<br>(allsky_example2) | A simple example module to read an sht40 sensor. | [Documentation](https://allskyteam.github.io/allsky/developer_guide/building_module/accessing_sensor.html) |
+| **Allsky Example 3 Database Module**<br>(allsky_example3) | A simple example module for Allsky to save data to the database. | [Documentation](https://allskyteam.github.io/allsky/developer_guide/building_module/database.html) |
+| **Allsky Example Module**<br>(allsky_example) | A simple example module for Allsky. | [Documentation](https://allskyteam.github.io/allsky/developer_guide/building_module/simple_module.html) |
 | **Allsky Kamera**<br>(allsky_allskykamera) | Send mapped Allsky variable data to the Allsky Kamera API |  |
 | **Alpaca Telescope**<br>(allsky_alpacatelescope) | Visualizes telescope position via ASCOM Alpaca Alt/Az data. | [README](allsky_alpacatelescope/README.md) |
 | **Boilerplate Module**<br>(allsky_boilerplate)<br><br>:warning: **Deprecated**, replaced by allsky_power | Example module for Allsky module developers |  |
