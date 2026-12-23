@@ -14,10 +14,10 @@ Name<br>(Directory) | Description | Documentation |
 ---- | ----------- | ------------- |
 | **Add Image Border**<br>(allsky_border) | Add a border to an image. | [README](allsky_border/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/border.html) |
 | **ADS-B Aircraft Tracking Data**<br>(allsky_adsb) | Provide aircraft data for display on images | [README](allsky_adsb/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/adsb.html) |
-| **Allsky Example API Module**<br>(allsky_example1) | A simple example module for Allsky to access an API. |  |
-| **Allsky Example Database Module**<br>(allsky_example3) | A simple example module for Allsky to save data to the database. |  |
-| **Allsky Example i2c Module**<br>(allsky_example2) | A simple example module to read an sht40 sensor. |  |
-| **Allsky Example Module**<br>(allsky_example) | A simple example module for Allsky. |  |
+| **Allsky Example 1 API Module**<br>(allsky_example1) | A simple example module for Allsky to access an API. | [Documentation](/developer_guide/building_module/3rd_party_api.html) |
+| **Allsky Example 2 i2c Module**<br>(allsky_example2) | A simple example module to read an sht40 sensor. | [Documentation](/developer_guide/building_module/accessing_sensor.html) |
+| **Allsky Example 3 Database Module**<br>(allsky_example3) | A simple example module for Allsky to save data to the database. | [Documentation](/developer_guide/building_module/database.html) |
+| **Allsky Example Module**<br>(allsky_example) | A simple example module for Allsky. | [Documentation](/developer_guide/building_module/simple_module.html) |
 | **Allsky Kamera**<br>(allsky_allskykamera) | Send mapped Allsky variable data to the Allsky Kamera API |  |
 | **Alpaca Telescope**<br>(allsky_alpacatelescope) | Visualizes telescope position via ASCOM Alpaca Alt/Az data. | [README](allsky_alpacatelescope/README.md) |
 | **Boilerplate Module**<br>(allsky_boilerplate)<br><br>:warning: **Deprecated**, replaced by allsky_power | Example module for Allsky module developers |  |
@@ -32,7 +32,7 @@ Name<br>(Directory) | Description | Documentation |
 | **Dew Heater**<br>(allsky_dewheater) | Control a dew heater via a temperature and humidity sensor | [README](allsky_dewheater/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/dew_heater.html) |
 | **Email images via SMTP or Gmail**<br>(allsky_emailsend) | Email nightly startrails/keogram/timelapse | [README](allsky_emailsend/README.md) |
 | **Environment Monitor**<br>(allsky_temp) | Obtain environment data (temperature/humidity) from external sensors | [Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/environment.html) |
-| **Generage Keogram**<br>(allsky_keogram) | Create a keogram.  Intended to replace the original creation mechanism. |  |
+| **Generate Keogram**<br>(allsky_keogram) | Creates a keogram.  Intended to replace the original creation mechanism. |  |
 | **Generate Keolapse (old)**<br>(allsky_keolapse)<br><br>:warning: **Deprecated**, replaced by allsky_keotimelapse | Creates a timelapse video with the keogram wrapped as a ring around the sky image | [README](allsky_keolapse/README.md) |
 | **Generate Thermal Image**<br>(allsky_mlx90640) | Generate a thermal image from the MLX90640 IR Sensor. | [Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/mlx90640.html) |
 | **Get GPS Data**<br>(allsky_pigps) | Set date/time and position from an attached GPS | [Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/gps.html) |
