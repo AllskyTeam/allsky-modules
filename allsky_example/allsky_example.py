@@ -6,6 +6,7 @@ class ALLSKYEXAMPLE(ALLSKYMODULEBASE):
   meta_data = {
     "name": "Allsky Example Module",
     "description": "A simple example module for Allsky.",
+	"docs": "/developer_guide/building_module/simple_module.html",
     "module": "allsky_example",    
     "version": "v1.0.0",
     "group": "Data Capture",
