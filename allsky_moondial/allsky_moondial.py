@@ -724,7 +724,7 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 
 	meta_data = {
 		"name": "Moon Dial",
-		"description": "Generates an image of a moondial for use in overlays.  This is a 24-hour circular dial showing night/day and when the moon is visible in the sky with a visual representation of the current moon phase in the center.",
+		"description": "Generates a 24-hour 'moondial' image for overlays that shows the moon's phase and when it is visible in the sky relative to time of day.",
 		"module": "allsky_moondial",
 		"version": "v1.0.0",
 		"group": "Overlay",
