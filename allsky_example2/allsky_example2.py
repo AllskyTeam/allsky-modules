@@ -10,8 +10,9 @@ from allsky_base import ALLSKYMODULEBASE
 class ALLSKYEXAMPLE2(ALLSKYMODULEBASE):
 
   meta_data = {
-    "name": "Allsky Example i2c Module",
+    "name": "Allsky Example 2 i2c Module",
     "description": "A simple example module to read an sht40 sensor.",
+	"docs": "/developer_guide/building_module/accessing_sensor.html",
     "module": "allsky_example1",    
     "version": "v1.0.0",
     "group": "Data Capture",
