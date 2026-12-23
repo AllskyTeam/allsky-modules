@@ -725,6 +725,7 @@ class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
 	meta_data = {
 		"name": "Moon Dial",
 		"description": "Generates a 24-hour 'moondial' image for overlays that shows the moon's phase and when it is visible in the sky relative to time of day.",
+		"docs": "docs/allsky_modules/extra/moondial.py",
 		"module": "allsky_moondial",
 		"version": "v1.0.0",
 		"group": "Overlay",
