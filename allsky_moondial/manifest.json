@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_moondial",
-  "generated_utc": "2026-12-23T00:46:38Z",
+  "generated_utc": "2026-12-23T05:25:52Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_moondial.py": {
-      "sha256": "8f49c498729688812cf83aacec79ccbaaee4b9a920fbb4112f61b0a1a2890939",
-      "size": 53831,
+      "sha256": "a5d355d14e7e2abf381e605efb906173c5b8f2985ea0480469de768e71e63d82",
+      "size": 53754,
       "mode": "644"
     },
     "allsky_moondial/images/moon.png": {
