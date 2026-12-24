@@ -16,9 +16,7 @@ The module uses Allsky's latitude and longitude and the system time zone for acc
 
 ![Example of the Moon Dial overlay](/allsky_moondial/allsky_moondial/images/moondial-sample.png)
 
-/// caption
 _In this example the current time is 9:30 pm, sunset was 6:00 pm, sunrise will be at 6:00 am, moonrise  was at 8:00 pm, and moonset will be at 7:00 am.
-///
 
 <br><br>
 
