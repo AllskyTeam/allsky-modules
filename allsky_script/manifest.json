@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_script",
-  "generated_utc": "2026-08-31T20:49:29Z",
+  "generated_utc": "2026-12-23T05:15:48Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
       "sha256": "c6fa96234fef4bc3ee4c0f27216037e3e7dc22c76511402f1ef4d59043f94338",
       "size": 529,
-      "mode": "755"
+      "mode": "644"
     },
     "allsky_script.py": {
-      "sha256": "cc22cdc4eb0c4dda95fd509e36ffdfee5a81b1cdf6f971ae8b801be918e845a6",
-      "size": 2843,
+      "sha256": "2087e4f362c2505ffec06f6beee0f3f77f1e41225333b2f50d0fc41c96a65904",
+      "size": 2864,
       "mode": "755"
     }
   },

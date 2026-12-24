@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_example",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-23T05:15:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_example.py": {
-      "sha256": "02f2857885ba1454b9e3e071a207babe00f564534f79f6a6f0e12b897d62379a",
-      "size": 2923,
+      "sha256": "ef76ae369ad35957d33eeef45d1a889dd37d7942d6c58549122d2d7f69a22af7",
+      "size": 2992,
       "mode": "644"
     }
   },

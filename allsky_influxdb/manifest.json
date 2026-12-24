@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "module": "allsky_influxdb",
-  "generated_utc": "2026-08-31T20:49:28Z",
+  "generated_utc": "2026-12-23T05:15:47Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
       "sha256": "71cd59c3e00050a6b20941f3ff7e216b469662f8802aef6f7d3b451afbf9269c",
       "size": 1686,
-      "mode": "755"
+      "mode": "644"
     },
     "allsky_influxdb.py": {
-      "sha256": "547f5002bbdb73aedfb3aa6e3eefa00b34d07d8b4f6ec11a04515a23bee9614e",
-      "size": 2137,
+      "sha256": "474f3659817ad8e3d516dc58cfc4059c71133080fd16946a7985637602afef33",
+      "size": 1933,
       "mode": "755"
     },
     "requirements.txt": {
       "sha256": "3ae8739b13e6ff02286a488c87b1627247283f49ea887b535a492bf382ea114a",
       "size": 15,
-      "mode": "755"
+      "mode": "644"
     }
   },
   "file_count": 3

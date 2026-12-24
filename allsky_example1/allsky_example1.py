@@ -6,8 +6,9 @@ from allsky_base import ALLSKYMODULEBASE
 class ALLSKYEXAMPLE1(ALLSKYMODULEBASE):
 
   meta_data = {
-    "name": "Allsky Example API Module",
+    "name": "Allsky Example 1 API Module",
     "description": "A simple example module for Allsky to access an API.",
+	"docs": "/developer_guide/building_module/3rd_party_api.html",
     "module": "allsky_example1",    
     "version": "v1.0.0",
     "group": "Data Capture",
