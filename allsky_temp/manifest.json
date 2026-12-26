@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_temp",
-  "generated_utc": "2026-11-17T23:15:26Z",
+  "generated_utc": "2026-12-26T21:47:29Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_temp.py": {
-      "sha256": "22ffa404e1fba66ed04dbaed27e3369211758073fcd2f98db997a3eddb40dc37",
-      "size": 110195,
+      "sha256": "b913c6c0a4c9c473477ab47a3673302980f5d7f8175cf38b5e77fdae965a07d9",
+      "size": 113608,
       "mode": "755"
     },
     "blocks/allskyenv.json": {

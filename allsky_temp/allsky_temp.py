@@ -1,3 +1,8 @@
+"""Publish Environment sensor readings for Allsky.
+
+The core sensor may use Dew Heater Studio's loopback URL JSON source during
+virtual previews. Existing hardware and remote sensor sources remain available.
+"""
 # TODO: Add units to data
 # TODO: Use units for OW
 # TODO: Add ability to make fields manatory depending upon a select value
@@ -10,6 +15,7 @@ import sys
 import os
 import json
 import requests
+from urllib.parse import urlsplit
 import board
 import glob
 import math
@@ -29,18 +35,24 @@ from meteocalc import dew_point
 from digitalio import DigitalInOut, Direction, Pull
 
 class ALLSKYTEMP(ALLSKYMODULEBASE):
+	"""Publish readings from the configured Environment sensor and its metadata.
+
+	The optional URL JSON source accepts one loopback response for the core
+	sensor; existing hardware and remote sensor paths retain their behaviour.
+	"""
 
 	meta_data = {
 		"name": "Environment Monitor",
 		"description": "Obtain environment data (temperature/humidity) from external sensors",
 		"docs": "docs/allsky_modules/extra/environment.html",    
 		"module": "allsky_temp",
-		"version": "v1.0.6",
+		"version": "v1.0.6-url1",
 		"events": [
 			"periodic",
 			"day",
 			"night"
 		],
+		"expiryage": 10,
 		"group": "Data Sensor",
 		"experimental": "false",
 		"centersettings": "false",
@@ -95,7 +107,8 @@ class ALLSKYTEMP(ALLSKYMODULEBASE):
 					}
 				}
 			],
-			"values": {       
+			"values": {
+				"AS_TEST_SAMPLE_ID": {"name": "${TEST_SAMPLE_ID}", "format": "", "sample": "", "group": "Environment", "description": "Test reading sequence ID", "type": "string"},       
 				"AS_GPIOSTATE${COUNT}": {
 					"name": "${GPIOSTATE${COUNT}}",
 					"format": "",
@@ -214,6 +227,7 @@ class ALLSKYTEMP(ALLSKYMODULEBASE):
 			"units": "metric",
 
 			"type": "None",
+			"testurl": "",
 			"name": "Allsky",
 			"inputpin": "",
 			"i2caddress": "",
@@ -390,10 +404,11 @@ class ALLSKYTEMP(ALLSKYMODULEBASE):
 				"tab": "Core",
 				"type": {
 					"fieldtype": "select",
-					"values": "None,SHT31,SHT4x,DHT22,DHT11,AM2302,BME280-I2C,HTU21,AHTx0,DS18B20,SCD30,BME680,OpenWeather,Ecowitt,Ecowitt Local,Homeassistant",
+					"values": "None,URL JSON,SHT31,SHT4x,DHT22,DHT11,AM2302,BME280-I2C,HTU21,AHTx0,DS18B20,SCD30,BME680,OpenWeather,Ecowitt,Ecowitt Local,Homeassistant",
 					"default": "None"
 				}
 			},
+			"testurl": {"required": "false", "description": "Local JSON sensor URL", "help": "Loopback HTTP endpoint provided by Dew Heater Studio.", "tab": "Core", "filters": {"filter": "type", "filtertype": "show", "values": ["URL JSON"]}},
 			"name": {
 				"required": "false",
 				"description": "Name Of Sensor",
@@ -3097,6 +3112,16 @@ class ALLSKYTEMP(ALLSKYMODULEBASE):
 						"Refresh the README to show current settings and extra data keys"
 					]
 				}
+			],
+			"v1.0.6-url1" : [
+				{
+					"author": "Alex Greenland",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": [
+						"Add a loopback URL JSON core sensor for Dew Heater Studio virtual readings",
+						"Publish the test sample ID with Environment extra data"
+					]
+				}
 			]
 		}
 	}
@@ -3760,7 +3785,42 @@ class ALLSKYTEMP(ALLSKYMODULEBASE):
 			
 		return temperature, humidity, pressure
      
+	def _read_test_url_json(self, sensor_number):
+		"""Read one finite temperature/humidity sample from a loopback JSON URL.
+
+		The endpoint is constrained to HTTP on a literal loopback address, with a
+		three-second timeout. An invalid or unavailable sample returns no reading
+		and leaves the published test sequence ID unset.
+		"""
+		self._test_sample_id = None
+		url = self.get_param('testurl', '', str)
+		parsed = urlsplit(url)
+		if parsed.scheme != 'http' or parsed.hostname not in ('127.0.0.1', '::1') or parsed.username or parsed.password:
+			self.log(0, 'ERROR: Test sensor URL must use loopback HTTP')
+			return None, None
+		try:
+			response = requests.get(url, timeout=3)
+			response.raise_for_status()
+			payload = response.json()
+			temperature = self._finite_number(payload.get('temperature'), 'test URL temperature')
+			humidity = self._finite_number(payload.get('humidity'), 'test URL humidity')
+			if temperature is None or humidity is None or not 0 < humidity <= 100:
+				raise ValueError('Temperature and humidity must be finite; humidity must be 1-100%')
+			sample_id = str(payload.get('sample_id', ''))
+			if not sample_id or len(sample_id) > 128:
+				raise ValueError('A bounded sample_id is required')
+			self._test_sample_id = sample_id
+			return temperature, humidity
+		except (requests.RequestException, ValueError, TypeError, KeyError) as error:
+			self.log(0, f'ERROR: Test URL sensor reading failed: {error}')
+			return None, None
+
 	def _get_sensor_reading(self, sensor_type, sensor_number):
+		"""Return one sensor reading, including the core virtual URL source.
+
+		The URL source is restricted to the core sensor; the existing sensor
+		dispatch and seven-field return shape are retained for other sources.
+		"""
 		temperature = None
 		humidity = None
 		the_dew_point = None
@@ -3769,7 +3829,9 @@ class ALLSKYTEMP(ALLSKYMODULEBASE):
 		altitude = None
 		co2 = None
 
-		if sensor_type == 'SHT31':
+		if sensor_type == 'URL JSON' and sensor_number == '':
+			temperature, humidity = self._read_test_url_json(sensor_number)
+		elif sensor_type == 'SHT31':
 			temperature, humidity = self._read_sht31(sensor_number)
 		elif sensor_type == 'SHT4x':
 			temperature, humidity = self._read_sht4x(sensor_number)   
@@ -3831,6 +3893,11 @@ class ALLSKYTEMP(ALLSKYMODULEBASE):
 			self.log(4, f'INFO: Offsets applied. Temperature offset {temp_offset} Humidity offset {humidity_offset} Pressure offset {pressure_offset}')
 
 	def run(self):
+		"""Publish calibrated Environment values and optional test sample IDs.
+
+		A test sequence ID is included only when the core URL JSON reading is
+		valid; normal sensor output and scheduling continue as before.
+		"""
 		result = ''
 		extra_data = {}
 		self._run_interval = self.get_param('frequency', 60, int)  
@@ -3948,6 +4015,8 @@ class ALLSKYTEMP(ALLSKYMODULEBASE):
 							extra_data['AS_DEW' + sensor_number] = the_dew_point
 						if humidity is not None:
 							extra_data['AS_HUMIDITY' + sensor_number] = humidity
+						if sensor_number == '' and sensor_type == 'URL JSON' and getattr(self, '_test_sample_id', None):
+							extra_data['AS_TEST_SAMPLE_ID'] = self._test_sample_id
 						if max_temp is not None:
 							extra_data['AS_MAXTEMP' + sensor_number] = max_temp
 						extra_data['AS_DEADBAND' + sensor_number] = dead_band
