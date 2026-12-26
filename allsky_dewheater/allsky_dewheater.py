@@ -59,11 +59,11 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 	"""
 
 	meta_data = {
-		"name": "Dew Heater Control",
+		"name": "Dew Heater",
 		"description": "Control a dew heater via a temperature and humidity sensor",
 		"docs": "docs/allsky_modules/extra/dew_heater.html",  
 		"module": "allsky_dewheater",
-		"version": "v2.0.4",
+		"version": "v2.0.5",
 		"events": [
 			"periodic",
 			"day",
@@ -1047,7 +1047,14 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 					]
 				}
 			],
-			"v2.0.2" : [
+			"v2.0.2": [
+				{
+        	"author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+          "changes": "Renamed module for consistency with other modules"
+				}
+			],
+			"v2.0.3" : [
 				{
 					"author": "Alex Greenland",
 					"authorurl": "https://github.com/allskyteam",     
@@ -1059,14 +1066,14 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 					]
 				}
 			],
-			"v2.0.3" : [
+			"v2.0.4" : [
 				{
 					"author": "Alex Greenland",
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Publish the reason and structured inputs behind each heater decision without changing control behaviour"
 				}
 			],
-			"v2.0.4" : [
+			"v2.0.5" : [
 				{
 					"author": "Alex Greenland",
 					"authorurl": "https://github.com/allskyteam",

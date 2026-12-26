@@ -1,21 +1,36 @@
-Dew Heater Control Module
+# Dew Heater
 
-Status: Stable
-Level: Experienced
-Runs In: Periodic, Day, Night
+|             |      |
+|-------------|-----------|
+| **Status**  | Stable |
+| **Level**   | Experienced |
+| **Runs In** | Periodic flows |
 
-Controls a dew heater through a Raspberry Pi GPIO pin. Automatic modes use
-published temperature and humidity variables to calculate the dew margin.
-Configure an Environment module sensor or another source of those variables.
-Direct sensor backends from older versions are no longer supported.
+This module controls a dew heater via a relay connected to one of the Raspberry Pi's GPIO pins.
 
-The default variables are AS_TEMP and AS_HUMIDITY. The selected temperature
-variable must have a known unit. Auto uses Allsky's temperature setting, and
-can also use AS_OWUNITS when available for OpenWeather variables. Select the
-unit explicitly when the source uses its own unit setting.
+An external temperature and humidity sensor is needed. The following sensors are supported:
 
-Control modes: automatic on/off, automatic PWM, manual off, manual on, and
-manual PWM. Additional settings include dew margin thresholds, daytime disable,
-inverted GPIO, an optional extra pin, sensor fault behavior, and on/off timers.
-The maximum on time is checked on each module invocation, including when the
-sensor read interval has not elapsed.
+- SHT31
+- DHT11
+- DHT22
+- AHTx0
+- BME280
+- HTU21
+- SOLO-Cloudwatcher
+
+
+The module contains the following options:
+
+| Option |  Description    |
+|-------------|-----------|
+| Sensor Type | The type of external sensor being used. |
+| Input Pin | The GPIO pin used for non i2c sensors such as the DHT11/22. |
+| i2c Address | Override the default i2c address for the selected device. |
+| Heater Pin | The GPIO pin the heater relay is connected to. |
+| Extra Pin | Extra pin that will be triggered with heater pin. |
+| Heater&nbsp;Startup&nbsp;State | The state of the heater when starting Allsky. |
+| Invert Relay | Normally the GPIO pin will be set High when the heater is required. This option will set the GPIO pin Low when the heater is required. |
+| Invert Extra Pin | Normally a GPIO extra pin will go high when enabling the heater. Selecting this option inverts extra pin to go low when enabling heater. |
+| Delay | The time in seconds between readings. |
+| Limit | If the temperature is this number of degrees above the dew point the heater will be enabled. |
+| Forced&nbsp;Temperature | Below this temperature the heater will always be enabled. |

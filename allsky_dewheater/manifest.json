@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "module": "allsky_dewheater",
-  "generated_utc": "2026-12-26T21:47:31Z",
+  "generated_utc": "2026-12-26T22:51:20Z",
   "hash_algorithm": "sha256",
   "files": {
     "allsky_dewheater.py": {
-      "sha256": "867cc3fe6e552ab8afd72d15f245569c7905c135089a9cf172e2f3f0a4d943ee",
-      "size": 70639,
+      "sha256": "f3288ad8841c2c0ab72207f209f604d60ae148fca7ee4d280a05f6736095bcd7",
+      "size": 70822,
       "mode": "755"
     },
     "blocks/dew1.json": {
@@ -40,8 +40,8 @@
       "mode": "644"
     },
     "readme.txt": {
-      "sha256": "bed18f409b4d26acd1e758464a39858b6e188ddad957d0460b08153c4c124dba",
-      "size": 1027,
+      "sha256": "6f7ff97059da610c9143795e221ac76026b3ef8a818bbecf6031bb2964994590",
+      "size": 1495,
       "mode": "644"
     },
     "requirements.txt": {
