@@ -1,14 +1,19 @@
 # Extra/User Modules
 
+Allsky comes with several modules that help with basic image processing and overlays.
+This repository includes many additional (or "extra") modules, submitted by users and/or the Allsky Team.
+These modules require installation whereas the core Allsky modules do not.
+
 ## Installation
 
-To install a module, please go to the WebUI's `Module Manager` page and click on the **Module Package Manager** icon.
+To install an extra module, go to the WebUI's `Module Manager` page and click on the **Module Package Manager** icon.
 
 <br>
 
-## Module List
+## Modules Available
 
 <br>
+<!-- EVERYTHING BELOW THIS LINE SHOULD BE REPLACED BY THE OUTPUT OF THE tools/make-toc.sh COMMAND. -->
 
 Name<br>(Directory) | Description | Documentation |
 ---- | ----------- | ------------- |
@@ -30,7 +35,7 @@ Name<br>(Directory) | Description | Documentation |
 | **Detect Rain - YOLO**<br>(_allsky_raindetector_) | Detect raindrops using NCNN-converted YOLO model and updates overlay. | [README](allsky_raindetector/README.md) |
 | **Determine Cloud Cover**<br>(_allsky_cloud_)<br><br>:warning: **Deprecated** | Determine the cloud cover using an MLX90614 |  |
 | **Dew Heater**<br>(_allsky_dewheater_) | Control a dew heater via a temperature and humidity sensor | [README](allsky_dewheater/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/dew_heater.html) |
-| **Email images via SMTP or Gmail**<br>(_allsky_emailsend_) | Email nightly startrails/keogram/timelapse | [README](allsky_emailsend/README.md) |
+| **Email Images**<br>(_allsky_emailsend_) | Email nightly startrails/keogram/timelapse via SMTP or Gmail | [README](allsky_emailsend/README.md) |
 | **Environment Monitor**<br>(_allsky_temp_) | Obtain environment data (temperature/humidity) from external sensors | [README](allsky_temp/readme.txt)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/environment.html) |
 | **Generate Keogram**<br>(_allsky_keogram_) | Creates a keogram.  Intended to replace the original creation mechanism. |  |
 | **Generate Keolapse (old)**<br>(_allsky_keolapse_)<br><br>:warning: **Deprecated**, replaced by allsky_keotimelapse | Creates a timelapse video with the keogram wrapped as a ring around the sky image | [README](allsky_keolapse/README.md) |
@@ -55,7 +60,7 @@ Name<br>(Directory) | Description | Documentation |
 | **Output Disk Drive Temperature**<br>(_allsky_hddtemp_) | Output Disk Drive Temperature for use in overlays. | [README](allsky_hddtemp/readme.txt)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/hddtemp.html) |
 | **Pi Fan Control**<br>(_allsky_fans_) | Control a Pi fan based on CPU or external sensor temperature | [README](allsky_fans/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/fans.html) |
 | **Post to Discord**<br>(_allsky_discordsend_) | Post an image to a Discord server. | [README](allsky_discordsend/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/discord.html) |
-| **Publish Data to Redis/MQTT/REST/influxDB**<br>(_allsky_publishdata_) | Publish Allsky data to Redis, MQTT, REST, or influxDB | [README](allsky_publishdata/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/publish_data.html) |
+| **Publish Allsky Data**<br>(_allsky_publishdata_) | Publish Allsky data to Redis, MQTT, REST, or influxDB | [README](allsky_publishdata/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/publish_data.html) |
 | **Run a Script**<br>(_allsky_script_) | Run a custom script | [README](allsky_script/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/run_script.html) |
 | **Save Data to influxdb**<br>(_allsky_influxdb_)<br><br>:warning: **Deprecated**, replaced by allsky_publishdata | Save data from Allsky to influxdb. | [README](allsky_influxdb/README.md) |
 | **Set a GPIO Pin**<br>(_allsky_gpio_) | Set a GPIO Pin during day/night and night/day transition | [README](allsky_gpio/README.md)<br>[Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/gpio.html) |
