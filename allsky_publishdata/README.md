@@ -1,4 +1,4 @@
-# Publish Data to Redis/MQTT/REST/influxDB Module
+# Publish Allsky Data
 
 |             |                      |
 |-------------|----------------------|
@@ -6,8 +6,9 @@
 | **Level**   | Beginner             |
 | **Runs In** | Day time, Night time |
 
-This module allows for Allsky data and variables to be published to an external client such as Redis, MQTT or regular
-POST. Also reads additional data from the `ALLSKY_EXTRA` folder and includes it in the message data.
+This module allows for Allsky data and variables to be published to an external client such as Redis,
+MQTT or regular POST.
+Also reads additional data from the `ALLSKY_EXTRA` folder and includes it in the message data.
 
 Following clients are supported:
 - REDIS
