@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_emailsend",
-  "generated_utc": "2026-12-20T07:44:47Z",
+  "generated_utc": "2026-12-27T22:51:35Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_emailsend.py": {
-      "sha256": "0d57d1b76fcc78c286a2a8fd751ccef26dc3b0b289510bb0c214b3e6a8997b74",
-      "size": 16083,
+      "sha256": "29d08560cf5e12b84c31223ad01174278f6c379984be45ca9d6315c96a55e425",
+      "size": 16178,
       "mode": "644"
     }
   },
