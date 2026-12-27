@@ -17,13 +17,13 @@ IMAGES_DATE = (datetime.datetime.now() - datetime.timedelta(days=1)).strftime("%
 
 class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 	meta_data = {
-		"name": "Email images via SMTP or Gmail",
-		"description": "Email nightly startrails/keogram/timelapse",
-		"version": "v1.0.0",
+		"name": "Email Images",
+		"description": "Email nightly startrails/keogram/timelapse via SMTP or Gmail",
+		"version": "v1.0.1",
 		"pythonversion": "3.10.0",
 		"centersettings": "true",
 		"testable": "true",
-		"module": "allsky_emailsend",    
+		"module": "allsky_emailsend",
 		"group": "Data Export",
 		"extradatafilename": "",
 		"events": [
@@ -41,13 +41,13 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 			"timelapse": "No",
 			"composite_padding": 50,
 			"composite_keogram_height": 400,
-			"sender_email_address": "", 
+			"sender_email_address": "",
 			"sender_email_password": "",
 			"smtp_server": "smtp.gmail.com",
 			"smtp_port": 587,
 			"max_attachment_size_mb": 25
 		},
-		"argumentdetails": {        
+		"argumentdetails": {
 			"address_as": {
 				"required": "true",
 				"description": "To or BCC",
@@ -61,8 +61,8 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "select",
 					"values": "To,BCC"
-				}              
-			},         
+				}
+			},
 			"recipient_email": {
 				"required": "true",
 				"description": "Email Address(es)",
@@ -98,13 +98,13 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 				"type": {
 					"fieldtype": "select",
 					"values": "No,Yes"
-				}              
+				}
 			},
 			"message_body": {
 				"required": "true",
 				"description": "Email Message Text",
 				"help": "Any message body text you want to include. No characters like backslash or quote marks. File names are appended below this text.",
-				"tab": "Daily Notification Setup"             
+				"tab": "Daily Notification Setup"
 			},
 			"image_selection": {
 				"required": "false",
@@ -162,7 +162,7 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 					"values": [
 						"Startrails Keogram Composite"
 					]
-				}  
+				}
 			},
 			"timelapse": {
 				"required": "false",
@@ -180,11 +180,11 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 				"secret": "true",
 				"description": "Sender email address",
 				"help": "",
-				"tab": "Sender SMTP Setup"   
-			},        
+				"tab": "Sender SMTP Setup"
+			},
 			"sender_email_password": {
 				"required": "true",
-				"secret": "true",     
+				"secret": "true",
 				"description": "Account Password",
 				"help": "SMTP Account password or Google App password if you use MFA.",
 				"tab": "Sender SMTP Setup"
@@ -215,7 +215,7 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 					"min": 0,
 					"max": 9999,
 					"step": 1
-				} 
+				}
 			},
 			"max_attachment_size_mb": {
 				"required": "true",
@@ -227,7 +227,7 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 					"min": 0,
 					"max": 200,
 					"step": 1
-				}  
+				}
 			}
 		},
 		"enabled": "false",
@@ -240,8 +240,16 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 						"Initial Release"
 					]
 				}
-			]                            
-		}                 
+			],
+            "v1.0.1": [
+                {
+                    "author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+                    "changes": "Renamed module for consistency with other modules"
+				}
+			]
+
+		}
 	}
 
 	# Function to validate files to attach
@@ -364,7 +372,7 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 		match image_selection:
 			case "Startrails Only": startrails = "Yes"
 			case "Keogram Only": keogram ="Yes"
-			case "Startrails and Keogram": 
+			case "Startrails and Keogram":
 				startrails ="Yes"
 				keogram ="Yes"
 			case "Startrails Keogram Composite": composite ="Yes"
@@ -375,7 +383,7 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 
 		file_paths_images = []
 		file_paths_video = []
-		valid_file_paths = []  
+		valid_file_paths = []
 
 		# define file paths to stars/keo/video
 		file_path_stars = os.path.join(ALLSKY_IMAGES, IMAGES_DATE, "startrails", f"startrails-{IMAGES_DATE}.{EXT}")
@@ -385,7 +393,7 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 
 		# Check user file selections
 		if composite =="Yes":
-				if os.path.exists(file_path_stars): 
+				if os.path.exists(file_path_stars):
 					if os.path.exists(file_path_keo):
 						# create composite
 						composite_img = self.__create_combo_image(file_path_composite, file_path_stars, file_path_keo, composite_keogram_height, composite_padding)
@@ -447,16 +455,16 @@ class ALLSKYEMAILSEND(ALLSKYMODULEBASE):
 			# Attach the valid files
 			result += self.__attach_files(msg_video, valid_file_paths)
 			# Send the email
-			result += self.__send_email_now(msg_video, smtp_server, smtp_port, sender_email_address, sender_email_password)    
+			result += self.__send_email_now(msg_video, smtp_server, smtp_port, sender_email_address, sender_email_password)
 		
 		return result
-  
+
 def emailsend(params, event):
 	allsky_emailsend = ALLSKYEMAILSEND(params, event)
 	result = allsky_emailsend.run()
 	allsky_shared.log(1, f"INFO: Email Send Module - Finished")
 
-	return result 
+	return result
 
 def emailsend_cleanup():
 	moduleData = {
