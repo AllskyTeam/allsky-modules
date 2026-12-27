@@ -89,14 +89,16 @@ do
 		[[ ${DEBUG} == "true" ]] && echo "EXPERIMENTAL=[${EXPERIMENTAL}]"
 	fi
 
-	README="${M_DIR}/README.md"
-	if [[ -f ${README} ]]; then
-		[[ -n ${DOCS} ]] && DOCS="<br>${DOCS}"
-		DOCS="[README](${README})${DOCS}"		# README first
-	else
-		README=""
-	fi
-	[[ ${DEBUG} == "true" ]] && echo "README=[${README}]"
+	for README in "${M_DIR}/README.md" "${M_DIR}/readme.txt"
+	do
+		if [[ -f ${README} ]]; then
+			[[ -n ${DOCS} ]] && DOCS="<br>${DOCS}"
+			DOCS="[README](${README})${DOCS}"		# README first
+		else
+			README=""
+		fi
+		[[ ${DEBUG} == "true" ]] && echo "README=[${README}]"
+	done
 
 	if [[ ${USE_EXPERIMENTAL} == "true" ]]; then
 		E=" ${EXPERIMENTAL} |"
