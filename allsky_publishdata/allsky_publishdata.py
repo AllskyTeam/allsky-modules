@@ -1,11 +1,8 @@
 """ allsky_publishdata.py
 
-Part of allsky postprocess.py modules.
-https://github.com/AllskyTeam/allsky
-
 This module will publish data to Redis, MQTT or REST
-
 """
+
 import allsky_shared as allsky_shared
 from allsky_base import ALLSKYMODULEBASE
 import os
@@ -28,11 +25,11 @@ import re
 class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
     
 	meta_data = {
-		"name": "Publish Data to Redis/MQTT/REST/influxDB",
+		"name": "Publish Allsky Data",
 		"description": "Publish Allsky data to Redis, MQTT, REST, or influxDB",
 		"docs": "docs/allsky_modules/extra/publish_data.html",     
 		"module": "allsky_publishdata",
-		"version": "v1.0.6",
+		"version": "v1.0.7",
 		"centersettings": "false",
 		"testable": "true",
 		"group": "Data Export",
@@ -397,6 +394,13 @@ class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
 					]
 				}
 			]   
+			"v1.0.7": [
+				{
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Renamed module for consistency with other modules"
+				}
+			]
 		}    
 	}
     
