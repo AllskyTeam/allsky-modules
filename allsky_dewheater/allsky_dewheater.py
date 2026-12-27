@@ -1,4 +1,13 @@
 """
+Allsky module.
+
+Modules in this directory are part of the Allsky post-processing and control
+system. They are loaded by the Allsky module runner, configured through module
+metadata, and can publish data for overlays, history, and database storage.
+Each module is responsible for one focused piece of behaviour and is designed
+to fit into the wider Allsky pipeline without requiring direct changes to the
+core application.
+
 This module provides dew heater control using Allsky environment data. Its job
 is to keep a dome, window, or protective cover above the dew point so that
 condensation does not form. It supports simple on/off control, variable PWM
@@ -21,6 +30,8 @@ import allsky_shared as allsky_shared
 from allsky_base import ALLSKYMODULEBASE
 import time
 import subprocess
+import math
+import json
 from meteocalc import heat_index
 from meteocalc import dew_point
 
@@ -52,7 +63,7 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 		"description": "Control a dew heater via a temperature and humidity sensor",
 		"docs": "docs/allsky_modules/extra/dew_heater.html",  
 		"module": "allsky_dewheater",
-		"version": "v2.0.2",
+		"version": "v2.0.5",
 		"events": [
 			"periodic",
 			"day",
@@ -121,6 +132,22 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 					"description": "Dew Heater Status",
 					"type": "gpio"
 				},
+				"AS_DEWCONTROLREASON": {
+					"name": "${DEWCONTROLREASON}",
+					"format": "",
+					"sample": "",
+					"group": "Dew Heater",
+					"description": "Reason for the last heater decision",
+					"type": "string"
+				},
+				"AS_DEWCONTROLTRACE": {
+					"name": "${DEWCONTROLTRACE}",
+					"format": "",
+					"sample": "",
+					"group": "Dew Heater",
+					"description": "Inputs and limits used for the last heater decision",
+					"type": "string"
+				},
 				"AS_DEWCONTROLLIMIT": {
 					"name": "${DEWCONTROLLIMIT}",
 					"format": "{onoff}",
@@ -185,6 +212,7 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 			"settingslevel": "basic",
 			"controlmode": "auto_onoff",
 			"temperature": "AS_TEMP",
+			"temperatureunit": "auto",
 			"humidity": "AS_HUMIDITY",
 			"heaterstartupstate": "OFF",
 			"invertgpio": "False",
@@ -240,6 +268,17 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 					"fieldtype": "variable",
 					"selectmode": "multi"
 				}                             
+			},
+			"temperatureunit": {
+				"required": "false",
+				"description": "Temperature Variable Unit",
+				"help": "Unit of the selected temperature variable. Auto uses Allsky's temperature setting; select the source unit explicitly for independent sources such as OpenWeather Map.",
+				"tab": "Sensor",
+				"type": {
+					"fieldtype": "select",
+					"values": "auto|Auto,C|Celsius,F|Fahrenheit,K|Kelvin",
+					"default": "auto"
+				}
 			},
 			"humidity": {
 				"required": "false",
@@ -1008,11 +1047,37 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 					]
 				}
 			],
-            "v2.0.2": [
-                {
-                    "author": "Eric Claeys",
+			"v2.0.2": [
+				{
+        	"author": "Eric Claeys",
 					"authorurl": "https://github.com/allskyteam",
-                    "changes": "Renamed module for consistency with other modules"
+          "changes": "Renamed module for consistency with other modules"
+				}
+			],
+			"v2.0.3" : [
+				{
+					"author": "Alex Greenland",
+					"authorurl": "https://github.com/allskyteam",     
+					"changes": [
+						"Correct temperature source units and dew point calculation",
+						"Enforce heater time limits across sensor faults and delayed reads",
+						"Correct daytime GPIO shutdown and inverted PWM output",
+						"Persist and publish the applied heater state accurately"
+					]
+				}
+			],
+			"v2.0.4" : [
+				{
+					"author": "Alex Greenland",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Publish the reason and structured inputs behind each heater decision without changing control behaviour"
+				}
+			],
+			"v2.0.5" : [
+				{
+					"author": "Alex Greenland",
+					"authorurl": "https://github.com/allskyteam",
+					"changes": "Explain each heater decision in plain English alongside its structured trace"
 				}
 			]
 		}
@@ -1099,37 +1164,23 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 		"""
 		temperature = None
 		humidity = None
-		dew_point = None
-		heat_index = None
 		pressure = None
 		rel_humidity = None
 		altitude = None
 
-		# TODO: Check this logic
-
-		environment_data = allsky_shared.load_extra_data_file('allskytemp.json')
 		# The WebUI lets the user pick the variables, e.g. AS_OWTEMP from Open Weather Map.
 		temperature_variable = self._variable_name(self.get_param('temperature', 'AS_TEMP', str, True), 'AS_TEMP')
 		humidity_variable = self._variable_name(self.get_param('humidity', 'AS_HUMIDITY', str, True), 'AS_HUMIDITY')
 		temperature = allsky_shared.get_allsky_variable(temperature_variable)
 		humidity = allsky_shared.get_allsky_variable(humidity_variable)
-		dew_point = allsky_shared.get_allsky_variable('AS_DEW')
-		heat_index = allsky_shared.get_allsky_variable('AS_HEATINDEX')
 		pressure = allsky_shared.get_allsky_variable('AS_PRESSURE')
 		rel_humidity = allsky_shared.get_allsky_variable('AS_RELHUMIDITY')
 		altitude = allsky_shared.get_allsky_variable('AS_ALTITUDE')
 		temperature = self._variable_value(temperature)
 		humidity = self._variable_value(humidity)
-		if dew_point is not None:
-			dew_point = float(dew_point)
-		if heat_index is not None:
-			heat_index = float(heat_index)
-		if pressure is not None:
-			pressure = float(pressure)
-		if rel_humidity is not None:
-			rel_humidity = float(rel_humidity)
-		if altitude is not None:
-			altitude = float(altitude)
+		pressure = self._variable_value(pressure)
+		rel_humidity = self._variable_value(rel_humidity)
+		altitude = self._variable_value(altitude)
 
 		if temperature is None:
 			self.log(0, f'ERROR failed to read the temperature from {temperature_variable}. Is the module that provides it installed and configured?')
@@ -1141,7 +1192,8 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 		if isinstance(value, dict):
 			value = value.get('value')
 		try:
-			return float(value) if value not in (None, '') else None
+			result = float(value) if value not in (None, '') else None
+			return result if result is None or math.isfinite(result) else None
 		except (TypeError, ValueError):
 			return None
 
@@ -1151,6 +1203,21 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 		if name.startswith('${') and name.endswith('}'):
 			name = name[2:-1]
 		return name or default
+
+	def _temperature_unit(self):
+		"""Return the unit used by the selected published temperature variable."""
+		configured = self.get_param('temperatureunit', 'auto', str)
+		if configured in ('C', 'F', 'K'):
+			return configured
+		name = self._variable_name(self.get_param('temperature', 'AS_TEMP', str, True), 'AS_TEMP')
+		if name.startswith('AS_OWTEMP'):
+			units = allsky_shared.get_allsky_variable('AS_OWUNITS')
+			if isinstance(units, dict):
+				units = units.get('value')
+			if units in ('imperial', 'metric', 'standard'):
+				return {'imperial': 'F', 'metric': 'C', 'standard': 'K'}[units]
+			return None
+		return allsky_shared.get_setting('temptype')
 
 	def _percent_to_duty_cycle(self, percent):
 		"""Convert a 0-100 percentage into the 16-bit duty cycle used by the GPIO API."""
@@ -1182,8 +1249,9 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 
 	def _mark_heater_off(self):
 		"""Persist the end of the current heater-on period and record the off time."""
-		if self._heater_is_on():
-			allsky_shared.db_delete_key('dewheaterontime')
+		if not self._heater_is_on():
+			return
+		allsky_shared.db_delete_key('dewheaterontime')
 		now = int(time.time())
 		if allsky_shared.db_has_key('dewheaterofftime'):
 			allsky_shared.db_update('dewheaterofftime', now)
@@ -1351,10 +1419,11 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 
 		return min_pwm_percent + (shaped * (max_pwm_percent - min_pwm_percent))
 
-	def _set_pwm_state(self, heater_pin, duty_cycle):
+	def _set_pwm_state(self, heater_pin, duty_cycle, invert_gpio=False):
 		"""Send a PWM update to the Allsky GPIO API."""
 		try:
-			result = allsky_shared.set_pwm(heater_pin, duty_cycle, "Dew")
+			physical_duty_cycle = 65535 - duty_cycle if invert_gpio else duty_cycle
+			result = allsky_shared.set_pwm(heater_pin, physical_duty_cycle, "Dew")
 		except Exception as e:
 			self.log(0, f'ERROR in {__file__}: Unable to set PWM on GPIO pin {heater_pin}: {e}')
 			result = False
@@ -1393,10 +1462,13 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 		
 			result = f'Turning {type} on using PWM on pin {heater_pin}. Duty Cycle {duty_cycle} ({duty_cycle_percent}%)'
 			self.log(4, f'INFO: {result}')
-			self._set_pwm_state(heater_pin, duty_cycle)
-			if not extra:
+			success = self._set_pwm_state(heater_pin, duty_cycle, invert_gpio)
+			if success and not extra:
 				self._set_last_duty_cycle(duty_cycle)
-				self._mark_heater_on()
+				if duty_cycle > 0:
+					self._mark_heater_on()
+				else:
+					self._mark_heater_off()
 		else:
 			if self._set_gpio_pin_state(1, invert_gpio, heater_pin):
 				if not extra:
@@ -1423,8 +1495,8 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 
 		if use_pwm:
 			self.log(4, f'INFO: Turning {type} off using PWM on pin {heater_pin}.')
-			self._set_pwm_state(heater_pin, 0)
-			if not extra:
+			success = self._set_pwm_state(heater_pin, 0, invert_gpio)
+			if success and not extra:
 				self._set_last_duty_cycle(0)
 				self._mark_heater_off()
 		else:  
@@ -1465,15 +1537,24 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 				'e.g. AS_TEMP/AS_HUMIDITY from the Environment module or AS_OWTEMP/AS_OWHUMIDITY from Open Weather Map.')
 
 		if temperature is not None and humidity is not None:
-			the_dew_point = dew_point(temperature, humidity).c
-			the_heat_index = heat_index(temperature, humidity).c
+			tempUnits = self._temperature_unit()
+			if tempUnits not in ('C', 'F', 'K') or not 1 <= humidity <= 100:
+				self.log(0, f'ERROR in {__file__}: Invalid temperature unit or humidity: {tempUnits}, {humidity}')
+				return None, humidity, None, None, pressure, rel_humidity, altitude
+			temperature_c = (temperature - 32) * 5 / 9 if tempUnits == 'F' else temperature - 273.15 if tempUnits == 'K' else temperature
+			try:
+				the_dew_point = dew_point(temperature_c, humidity).c
+				the_heat_index = heat_index(temperature_c, humidity).c
+			except (AttributeError, TypeError, ValueError, OverflowError, ZeroDivisionError) as error:
+				self.log(0, f'ERROR in {__file__}: Unable to calculate dew point: {error}')
+				return None, humidity, None, None, pressure, rel_humidity, altitude
 
-			tempUnits = allsky_shared.get_setting('temptype')
 			if tempUnits == 'F':
-				temperature = (temperature * (9/5)) + 32
 				the_dew_point = (the_dew_point * (9/5)) + 32
 				the_heat_index = (the_heat_index * (9/5)) + 32
-				self.log(4, 'INFO: Converted temperature to F')
+			elif tempUnits == 'K':
+				the_dew_point += 273.15
+				the_heat_index += 273.15
 
 			temperature = round(temperature, 2)
 			humidity = round(humidity, 2)
@@ -1500,6 +1581,71 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 		period = 1 / frequency
 		high_time = (duty_cycle / 100) * period
 		return high_time
+
+	def _describe_decision(self, result, control_mode, heater, duty_percent,
+					   temperature, dew_point, effective_margin, on_margin,
+					   off_margin, sensor_fault_action):
+		"""Explain the final heater decision in plain English.
+
+		This method runs after the controller applies its output. It does not
+		choose a state or write to GPIO. The explanation combines the branch
+		selected by the existing controller with the output actually recorded in
+		Allsky state, so a rejected output request is not presented as success.
+
+		Args:
+			result: Status text from the existing control branch.
+			control_mode: Configured automatic or manual control mode.
+			heater: Heater state recorded after the output attempt.
+			duty_percent: Recorded PWM output, expressed as a percentage.
+			temperature: Celsius reading used for this decision, if available.
+			dew_point: Celsius dew point used for this decision, if available.
+			effective_margin: Bias-adjusted dew margin in Celsius, if available.
+			on_margin: Margin at or below which automatic heat is requested.
+			off_margin: Margin above which automatic heat may be stopped.
+			sensor_fault_action: Configured fallback for missing readings.
+
+		Returns:
+			A concise operator-facing reason followed by the recorded output.
+		"""
+		state = f"on at {round(duty_percent, 1)}% power" if heater else "off"
+		status = result.lower()
+		if 'maximum allowed time' in status:
+			reason = 'The heater reached its maximum allowed on time, so the controller requested that it switch off.'
+		elif control_mode == 'manual_off':
+			reason = 'Manual mode requested that the heater be off.'
+		elif control_mode == 'manual_on':
+			reason = 'Manual mode requested full heat.'
+		elif control_mode == 'manual_pwm':
+			reason = 'Manual power control set the requested heater level.'
+		elif temperature is None or dew_point is None:
+			actions = {
+				'keep_last': 'keep the previous output',
+				'minimum_heat': 'apply the configured minimum heat',
+				'off': 'switch the heater off',
+			}
+			reason = ('A valid temperature or dew point was unavailable, so the sensor-fault '
+					  f"setting requested that the controller {actions.get(sensor_fault_action, 'switch the heater off')}.")
+		elif 'startup grace period' in status:
+			reason = 'The startup grace period is active, so the controller kept its previous heater state.'
+		elif 'minimum off time' in status:
+			reason = 'The minimum off time has not elapsed, so the heater cannot turn on yet.'
+		elif 'minimum on time' in status:
+			reason = 'The minimum on time has not elapsed, so the heater remains on.'
+		elif 'temperature below forced level' in status:
+			reason = 'The temperature is below the configured forced-heating threshold.'
+		elif effective_margin is None:
+			reason = 'The controller could not calculate an effective dew margin.'
+		elif effective_margin <= on_margin:
+			reason = (f'The effective dew margin is {effective_margin} °C. The heater turns on at or '
+					  f'below {on_margin} °C and turns off above {off_margin} °C.')
+		elif effective_margin > off_margin:
+			reason = (f'The effective dew margin is {effective_margin} °C, above the '
+					  f'{off_margin} °C heater-off threshold.')
+		else:
+			reason = (f'The effective dew margin is {effective_margin} °C, between the '
+					  f'{on_margin} °C heater-on and {off_margin} °C heater-off thresholds; '
+					  'the controller keeps its previous state.')
+		return f'The recorded output is {state}. {reason}'
 	
 	def run(self):
 		"""
@@ -1570,18 +1716,22 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 		if daytime_disable:
 			if tod == 'day':
 				ok_to_run = False
+		safety_timeout_due = max_on_time > 0 and self._heater_is_on() and self._get_db_age('dewheaterontime') >= max_on_time
 
 		if ok_to_run or debug_mode:            
 			should_run, diff = allsky_shared.should_run('allskydew', frequency)    
-			if should_run or debug_mode:
+			if should_run or debug_mode or safety_timeout_due:
 				if heater_pin != 0:
 					last_run_time = self._get_last_run_time()
 					if last_run_time is not None:
 						now = int(time.time())
 						lastRunSecs = now - last_run_time
-						if (lastRunSecs >= frequency) or debug_mode:
+						if (lastRunSecs >= frequency) or debug_mode or safety_timeout_due:
 							allsky_shared.db_update('dewheaterlastrun', now)
-							if not debug_mode:
+							if safety_timeout_due or control_mode in ('manual_off', 'manual_on', 'manual_pwm'):
+								temperature = humidity = dew_point = heat_index = None
+								pressure = rel_humidity = altitude = None
+							elif not debug_mode:
 								temperature, humidity, dew_point, heat_index, pressure, rel_humidity, altitude = self._get_sensor_reading(sensor_type, input_pin, i2c_address, dhtxx_retry_count, dhtxx_delay, sht31_heater, solo_url, self.params)
 							else:
 								temperature = debug_temperature
@@ -1621,7 +1771,38 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 							duty_cycle = 0
 							duty_cycle_percent = 0
 
-							if temperature is None or dew_point is None:
+							if max_on_time > 0 and currently_on and last_on_seconds >= max_on_time:
+								result = f'Heater was on longer than maximum allowed time of {max_on_time}'
+								self.log(4, f'INFO: {result}')
+								self._turn_heater_off(heater_pin, invert_gpio, False, use_pwm)
+								if extra_pin != 0:
+									self._turn_heater_off(extra_pin, invert_extra_pin, True, extra_use_pwm)
+							elif control_mode == 'manual_off':
+								result = 'Manual control mode forcing heater off'
+								self.log(4, f'INFO: {result}')
+								self._turn_heater_off(heater_pin, invert_gpio, False, use_pwm)
+								if extra_pin != 0:
+									self._turn_heater_off(extra_pin, invert_extra_pin, True, extra_use_pwm)
+							elif control_mode == 'manual_on':
+								result = 'Manual control mode forcing heater on'
+								self.log(4, f'INFO: {result}')
+								duty_cycle = self._percent_to_duty_cycle(100)
+								self._turn_heater_on(heater_pin, invert_gpio, False, False, duty_cycle)
+								if extra_pin != 0:
+									self._turn_heater_on(extra_pin, invert_extra_pin, True, False, duty_cycle)
+							elif control_mode == 'manual_pwm':
+								duty_cycle = self._percent_to_duty_cycle(manual_pwm_percent)
+								result = f'Manual PWM mode set to {round(manual_pwm_percent, 2)}%'
+								self.log(4, f'INFO: {result}')
+								if duty_cycle > 0:
+									self._turn_heater_on(heater_pin, invert_gpio, False, True, duty_cycle)
+									if extra_pin != 0:
+										self._turn_heater_on(extra_pin, invert_extra_pin, True, True, duty_cycle)
+								else:
+									self._turn_heater_off(heater_pin, invert_gpio, False, True)
+									if extra_pin != 0:
+										self._turn_heater_off(extra_pin, invert_extra_pin, True, True)
+							elif temperature is None or dew_point is None:
 								result = f'Sensor fault detected. Action: {sensor_fault_action}'
 								self.log(0, f'WARN: {result}')
 								if sensor_fault_action == 'keep_last':
@@ -1687,44 +1868,6 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 										self._turn_heater_off(heater_pin, invert_gpio, False, use_pwm)
 										if extra_pin != 0:
 											self._turn_heater_off(extra_pin, invert_extra_pin, True, extra_use_pwm)
-										heater = False
-								elif max_on_time != 0 and last_on_seconds >= max_on_time:
-									result = f'Heater was on longer than maximum allowed time of {max_on_time}'
-									self.log(4, f'INFO: {result}')
-									self._turn_heater_off(heater_pin, invert_gpio, False, use_pwm)
-									if extra_pin != 0:
-										self._turn_heater_off(extra_pin, invert_extra_pin, True, extra_use_pwm)
-									heater = False
-								elif control_mode == 'manual_off':
-									result = 'Manual control mode forcing heater off'
-									self.log(4, f'INFO: {result}')
-									self._turn_heater_off(heater_pin, invert_gpio, False, use_pwm)
-									if extra_pin != 0:
-										self._turn_heater_off(extra_pin, invert_extra_pin, True, extra_use_pwm)
-									heater = False
-								elif control_mode == 'manual_on':
-									result = 'Manual control mode forcing heater on'
-									self.log(4, f'INFO: {result}')
-									duty_cycle = self._percent_to_duty_cycle(100)
-									duty_cycle_percent = 100
-									self._turn_heater_on(heater_pin, invert_gpio, False, False, duty_cycle)
-									if extra_pin != 0:
-										self._turn_heater_on(extra_pin, invert_extra_pin, True, False, duty_cycle)
-									heater = True
-								elif control_mode == 'manual_pwm':
-									duty_cycle_percent = manual_pwm_percent
-									duty_cycle = self._percent_to_duty_cycle(duty_cycle_percent)
-									result = f'Manual PWM mode set to {round(duty_cycle_percent, 2)}%'
-									self.log(4, f'INFO: {result}')
-									if duty_cycle > 0:
-										self._turn_heater_on(heater_pin, invert_gpio, False, True, duty_cycle)
-										if extra_pin != 0:
-											self._turn_heater_on(extra_pin, invert_extra_pin, True, True, duty_cycle)
-										heater = True
-									else:
-										self._turn_heater_off(heater_pin, invert_gpio, False, True)
-										if extra_pin != 0:
-											self._turn_heater_off(extra_pin, invert_extra_pin, True, True)
 										heater = False
 								elif force != 0 and temperature <= force:
 									result = f'Temperature below forced level of {force}'
@@ -1799,10 +1942,39 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 												self._turn_heater_off(extra_pin, invert_extra_pin, True, extra_use_pwm)
 											heater = False
 
-							self.log(4, f'INFO: Control Mode {control_mode}, Dew Margin {dew_margin}, Effective Margin {effective_dew_margin}, Heater {heater}, Target PWM {round(duty_cycle_percent, 2)}%, Startup Grace {startup_grace_active}')
+							# Report the last successfully applied main output, not the requested output.
+							heater = self._heater_is_on()
+							duty_cycle = self._get_last_duty_cycle() if heater else 0
+							duty_cycle_percent = round((duty_cycle / 65535) * 100, 2)
+							self.log(4, f'INFO: Control Mode {control_mode}, Dew Margin {dew_margin}, Effective Margin {effective_dew_margin}, Heater {heater}, Applied PWM {duty_cycle_percent}%, Startup Grace {startup_grace_active}')
 
 							extraData = {}
 							extraData['AS_DEWCONTROLHEATER'] = heater
+							decision_reason = self._describe_decision(
+								result, control_mode, heater, duty_cycle_percent, temperature,
+								dew_point, effective_dew_margin, dew_margin_on, dew_margin_off,
+								sensor_fault_action)
+							extraData['AS_DEWCONTROLREASON'] = decision_reason
+							extraData['AS_DEWCONTROLTRACE'] = json.dumps({
+								'reason': decision_reason,
+								'control_mode': control_mode,
+								'day_state': tod,
+								'temperature_c': temperature,
+								'humidity_percent': humidity,
+								'dew_point_c': dew_point,
+								'dew_margin_c': dew_margin,
+								'effective_dew_margin_c': effective_dew_margin,
+								'on_margin_c': dew_margin_on,
+								'off_margin_c': dew_margin_off,
+								'previous_heater_on': currently_on,
+								'heater_on': heater,
+								'applied_pwm_percent': duty_cycle_percent,
+								'startup_grace_active': startup_grace_active,
+								'maximum_on_seconds': max_on_time,
+								'elapsed_on_seconds': last_on_seconds,
+								'sensor_fault_action': sensor_fault_action,
+								'forced_temperature_c': force,
+							}, sort_keys=True)
 							extraData['AS_DEWCONTROLHEATERINT'] = 1 if heater else 0
 							extraData['AS_DEWCONTROLAMBIENT'] = temperature
 							extraData['AS_DEWCONTROLDEW'] = dew_point
@@ -1821,10 +1993,6 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 								if altitude is not None:
 									extraData['AS_DEWCONTROLALTITUDE'] = altitude
 
-							if use_pwm:
-								extraData['AS_DEWCONTROLPWMDUTYCYCLE'] = duty_cycle
-								extraData['AS_DEWCONTROLPWMPERCENT'] = round(duty_cycle_percent, 2)
-
 							allsky_shared.save_extra_data(self.meta_data['extradatafilename'], extraData, self.meta_data['module'], self.meta_data['extradata'])
 
 							history_data = allsky_shared.load_extra_data_file('dewheaterhistory', 'json')
@@ -1832,7 +2000,7 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 
 							heater_state = 0
 							if use_pwm:
-								heater_state = duty_cycle
+								heater_state = duty_cycle_percent
 							else:
 								if heater:
 									heater_state = 100
@@ -1898,10 +2066,8 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 				self.log(4, f'INFO: Will run in {format(frequency - diff)} seconds')
 		else:
 			if heater_pin != 0:
-				heater_pin = allsky_shared.get_gpio_pin(heater_pin)
 				self._turn_heater_off(heater_pin, invert_gpio, False, use_pwm)
 			if extra_pin != 0:
-				extra_pin = allsky_shared.get_gpio_pin(extra_pin)
 				self._turn_heater_off(extra_pin, invert_extra_pin, True, extra_use_pwm)
 
 			extra_data = {}
@@ -1911,6 +2077,14 @@ class ALLSKYDEWHEATER(ALLSKYMODULEBASE):
 			extra_data['AS_DEWCONTROLHUMIDITY'] = 0
 			extra_data['AS_DEWCONTROLLIMIT'] = 0
 			extra_data['AS_DEWCONTROLHEATER'] = 'Disabled'
+			extra_data['AS_DEWCONTROLREASON'] = 'Daytime control is disabled; the heater was switched off.'
+			extra_data['AS_DEWCONTROLTRACE'] = json.dumps({
+				'reason': extra_data['AS_DEWCONTROLREASON'],
+				'control_mode': control_mode,
+				'day_state': tod,
+				'heater_on': False,
+				'applied_pwm_percent': 0,
+			}, sort_keys=True)
 			allsky_shared.save_extra_data(self.meta_data['extradatafilename'], extra_data, self.meta_data['module'], self.meta_data['extradata'])
 			
 			result = 'Dew control disabled during the day'

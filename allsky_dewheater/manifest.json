@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "module": "allsky_dewheater",
-  "generated_utc": "2026-12-20T09:06:49Z",
+  "generated_utc": "2026-12-27T22:00:55Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
@@ -10,8 +10,8 @@
       "mode": "644"
     },
     "allsky_dewheater.py": {
-      "sha256": "54701333eb4b63b708bff8ac9c1d071e7c32865bb2521081a26f8bb3dbf1414d",
-      "size": 62439,
+      "sha256": "f3288ad8841c2c0ab72207f209f604d60ae148fca7ee4d280a05f6736095bcd7",
+      "size": 70822,
       "mode": "755"
     },
     "blocks/dew1.json": {
@@ -27,7 +27,7 @@
     "charts/dewheater_pwm_guage.json": {
       "sha256": "4673060e4e126e434b05952626d720fd4662cd9bd35db76ba6fe8d3d95f01099",
       "size": 272,
-      "mode": "644"
+      "mode": "755"
     },
     "charts/dewheater_state_chart.json": {
       "sha256": "79618ee0e595150b1735b5907d5ce832dbe8f6db5c7cd39e886eeb460b879df4",
@@ -42,13 +42,18 @@
     "db/db_data.json": {
       "sha256": "93977f555a554d3d7e25baa6f0c476a8889582a23b53904cae26017468df48dc",
       "size": 148,
-      "mode": "664"
+      "mode": "644"
+    },
+    "readme.txt": {
+      "sha256": "6f7ff97059da610c9143795e221ac76026b3ef8a818bbecf6031bb2964994590",
+      "size": 1495,
+      "mode": "644"
     },
     "requirements.txt": {
       "sha256": "7adc7c7f20ffbcf5bbbcd6950cb06ef7b5761a8a1858e8233f6e1339b3c67a13",
       "size": 222,
-      "mode": "644"
+      "mode": "755"
     }
   },
-  "file_count": 9
+  "file_count": 10
 }
