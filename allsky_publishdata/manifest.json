@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "module": "allsky_publishdata",
-  "generated_utc": "2026-10-02T15:16:54Z",
+  "generated_utc": "2026-12-27T23:03:09Z",
   "hash_algorithm": "sha256",
   "files": {
     "README.md": {
-      "sha256": "f7c19be823d81844c6a4c9066179d814f7803b3d3067b6928e684fa24520d774",
-      "size": 1958,
+      "sha256": "ee40d17298632268ccc74c2d7f2b501424318895f7d59743e816383ebb187f37",
+      "size": 1930,
       "mode": "644"
     },
     "allsky_publishdata.py": {
-      "sha256": "823a70346696ed95cc33cfcee0a3f4cb141b8204b00e591b3c65dfe486ab5db0",
-      "size": 28183,
+      "sha256": "68f7b9cd9f52526c2e46d08bf18df387e01700901258e19dc85520429acb17ef",
+      "size": 28266,
       "mode": "755"
     },
     "requirements.txt": {
