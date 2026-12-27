@@ -1,4 +1,4 @@
-# Email Image
+# Email Images
 
 |||
 | ------------  | ------------   |
