@@ -75,11 +75,16 @@ do
 	fi
 	[[ ${DEBUG} == "true" ]] && echo "DOCS=[${DOCS}]"
 
-	DEPRECATED="$( getValue "deprecation" "${PY}" )"		# If it exists the value is usually "{"
-    if [[ -n ${DEPRECATED} ]]; then
-		DEPRECATED="**Deprecated**"
-		REPLACEDBY="$( getValue "replacedby" "${PY}" )"
-		[[ -n ${REPLACEDBY} && ${REPLACEDBY,,} != "none" ]] && DEPRECATED+=", replaced by ${REPLACEDBY}"
+	# Special case.  This module is an example of a deprecated one.
+	if [[ ${M_DIR} == "allsky_boilerplate" ]]; then
+		DEPRECATED=""
+	else
+		DEPRECATED="$( getValue "deprecation" "${PY}" )"		# If it exists the value is usually "{"
+    	if [[ -n ${DEPRECATED} ]]; then
+			DEPRECATED="**Deprecated**"
+			REPLACEDBY="$( getValue "replacedby" "${PY}" )"
+			[[ -n ${REPLACEDBY} && ${REPLACEDBY,,} != "none" ]] && DEPRECATED+=", replaced by ${REPLACEDBY}"
+		fi
 	fi
 	[[ ${DEBUG} == "true" ]] && echo "DEPRECATED=[${DEPRECATED}]"
 

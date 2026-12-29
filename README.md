@@ -25,7 +25,7 @@ Name<br>(Directory) | Description | Documentation |
 | **Allsky Example Module**<br>(_allsky_example_) | A simple example module for Allsky. | [Documentation](https://allskyteam.github.io/allsky/developer_guide/building_module/simple_module.html) |
 | **Allsky Kamera**<br>(_allsky_allskykamera_) | Send mapped Allsky variable data to the Allsky Kamera API |  |
 | **Alpaca Telescope**<br>(_allsky_alpacatelescope_) | Visualizes telescope position via ASCOM Alpaca Alt/Az data. | [README](allsky_alpacatelescope/README.md) |
-| **Boilerplate Module**<br>(_allsky_boilerplate_)<br><br>:warning: **Deprecated**, replaced by allsky_power | Example module for Allsky module developers |  |
+| **Boilerplate Module**<br>(_allsky_boilerplate_) | Example module for Allsky module developers |  |
 | **Cloud Forecast**<br>(_allsky_cloudforecast_) | Cloud cover from the image day and night (red/blue ratio by day, missing stars at night), with a short-term nowcast and charts | [README](allsky_cloudforecast/README.md) |
 | **Create Keolapse**<br>(_allsky_keotimelapse_) | Creates Timelapse video with additional keolapse overlays. | [README](allsky_keotimelapse/README.md) |
 | **Create Round Image**<br>(_allsky_esp32round_) | Creates an image for use on a round OLED display. | [Documentation](https://allskyteam.github.io/allsky/allsky_modules/extra/esp32round.html) |
