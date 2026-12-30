@@ -21,6 +21,7 @@ import ssl
 import threading
 import uuid
 import re
+from urllib.parse import urlsplit
 
 class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
     
@@ -29,7 +30,7 @@ class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
 		"description": "Publish Allsky data to Redis, MQTT, REST, or influxDB",
 		"docs": "docs/allsky_modules/extra/publish_data.html",     
 		"module": "allsky_publishdata",
-		"version": "v1.0.7",
+		"version": "v1.0.8",
 		"centersettings": "false",
 		"testable": "true",
 		"group": "Data Export",
@@ -400,6 +401,17 @@ class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Renamed module for consistency with other modules"
 				}
+			],
+			"v1.0.8": [
+				{
+					"author": "Benjamin Hartwich (Agent assisted)",
+					"authorurl": "https://github.com/benhartwich/",
+					"changes": [
+						"Spaces after the commas in the variables and in the InfluxDB data types are ignored (Issue 396)",
+						"The InfluxDB host can contain the port or leave out http://",
+						"The log no longer shows the InfluxDB port twice"
+					]
+				}
 			]
 		}    
 	}
@@ -541,6 +553,18 @@ class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
 		if network_ok is not None:
 			network_ok(f"publishdata {target}")
 
+	def _influx_url(self, host, port):
+		"""
+		The InfluxDB server's URL. The host may leave out "http://", and may already
+		contain a port, which is then used instead of the port field.
+		"""
+		host = host.strip().rstrip('/')
+		if '://' not in host:
+			host = f'http://{host}'
+		if urlsplit(host).port is not None:
+			return host
+		return f'{host}:{port}'
+
 	def _send_to_influxdb(self):
 		result = ''
 		influx_host = self.get_param('influxhost', '', str)
@@ -550,17 +574,17 @@ class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
 		influx_bucket = self.get_param('influxbucket', '', str)
 		influx_types_string = self.get_param('influxtypes', 'number,temperature', str, True)
 
-		influx_types = influx_types_string.split(',')
-		influx_host = f'{influx_host}:{influx_port}'
+		influx_types = [influx_type.strip() for influx_type in influx_types_string.split(',')]
 
 		try:
+			influx_host = self._influx_url(influx_host, influx_port)
 			self.log(4, f'Sending to {influx_host}, org {influx_org}, bucket {influx_bucket}')
 			write_client = influxdb_client.InfluxDBClient(url=influx_host, token=influx_token, org=influx_org)
 			
 			ping_result = write_client.ping()
 			if ping_result:
 				influxdb_version = write_client.version()
-				self.log(4, f'INFO: Ping InfluxDB server at {influx_host}:{influx_port} succeeded. Version {influxdb_version} found')
+				self.log(4, f'INFO: Ping InfluxDB server at {influx_host} succeeded. Version {influxdb_version} found')
 				write_api = write_client.write_api(write_options=SYNCHRONOUS)
 				
 				points = []
@@ -581,10 +605,10 @@ class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
 				self._network_ok("influxdb")
 				if points:
 					write_api.write(bucket=influx_bucket, org=influx_org, record=points)
-					result = f'Data written to InfluxDB server at {influx_host}:{influx_port}'
+					result = f'Data written to InfluxDB server at {influx_host}'
 					self.log(4, f'INFO: {result}')
 				else:
-					result = f'NO data written to InfluxDB server at {influx_host}:{influx_port} as no valid variables found'
+					result = f'NO data written to InfluxDB server at {influx_host} as no valid variables found'
 					self.log(4, f'WARNING: {result}')
         
 			else:
@@ -896,7 +920,7 @@ class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
 		use_post = self.get_param('postEnabled', False, bool)
   
 		self._all_variables = allsky_shared.get_all_allsky_variables(True, '', True, True)
-		self._required_variables = self._required_variables.split(',')
+		self._required_variables = [variable.strip() for variable in self._required_variables.split(',')]
 		for variable in self._required_variables:
 			clean_variable = variable.strip()
 			if clean_variable:
