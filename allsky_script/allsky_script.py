@@ -82,7 +82,7 @@ class ALLSKYSCRIPT(ALLSKYMODULEBASE):
 					"authorurl": "https://github.com/allskyteam",
 					"changes": "Added file selector for script location and option to run with shell."
 				}
-			]
+			],
 			"v2.0.1" : [
 				{
 					"author": "Eric Claeys",
