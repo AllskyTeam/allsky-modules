@@ -393,7 +393,7 @@ class ALLSKYPUBLISHDATA(ALLSKYMODULEBASE):
 						"The InfluxDB error no longer shows the port twice"
 					]
 				}
-			]   
+			],
 			"v1.0.7": [
 				{
 					"author": "Eric Claeys",
