@@ -1,9 +1,6 @@
 """
 allsky_moondial.py
 
-Part of AllSky flow-runner.py modules.
-https://github.com/AllskyTeam/allsky
-
 Generates a PNG showing the moon visibility around a 24-hour circle.
 
 Possible Future Features:
@@ -314,7 +311,7 @@ class Theme:
 
 @dataclass(frozen=True)
 class AstronomyTimes:
-	"""Astronomy event times supplied by the AllSky data source."""
+	"""Astronomy event times supplied by the Allsky data source."""
 	sunrise: MinuteValue
 	sunset: MinuteValue
 	moonrise: MinuteValue
@@ -714,7 +711,7 @@ def build_display_model(
 # ============================================================================
 
 class ALLSKYMOONDIAL(ALLSKYMODULEBASE):
-	"""AllSky Moon Dial Module."""
+	"""Allsky Moon Dial Module."""
 
 	# TODO: It would be nice to be able to have variables in the meta_data that are replaced with their values.
 	# Also would like an "image" type that allows the images to come from anywhere, so "moon_image" can use it.
@@ -1446,7 +1443,7 @@ MoonFile = os.path.join(moon_filedir, "moon.png")
 
 
 def moondial(params, event):
-	"""AllSky module entry point."""
+	"""Allsky module entry point."""
 
 	if not os.path.exists(MoonFile):
 		err = f"\nERROR: Moon file '{MoonFile}' not found."
